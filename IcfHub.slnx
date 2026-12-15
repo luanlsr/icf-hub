@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/apps/" />
+  <Folder Name="/apps/api/" />
+  <Folder Name="/apps/api/src/">
+    <Project Path="apps/api/src/IcfHub.Api/IcfHub.Api.csproj" />
+    <Project Path="apps/api/src/IcfHub.Application/IcfHub.Application.csproj" />
+    <Project Path="apps/api/src/IcfHub.Domain/IcfHub.Domain.csproj" />
+    <Project Path="apps/api/src/IcfHub.Infrastructure/IcfHub.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/apps/api/tests/">
+    <Project Path="apps/api/tests/IcfHub.Api.Tests/IcfHub.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,24 @@
+.indicator-explorer { min-width: 0; }
+.indicator-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; border: 1px solid #ffffff18; border-radius: 16px; padding: 18px; margin-top: 20px; }
+.indicator-filters legend { padding: 0 8px; color: #d9bd75; }
+.indicator-filters label,.indicator-series { display: grid; gap: 8px; font-size: 13px; }
+.indicator-filters input,.indicator-filters select,.indicator-series select,.priority-context-select { width:100%; min-width:0; min-height:48px; font-size:16px; border:1px solid #ffffff24; border-radius:10px; padding:10px; color:#e9e9e5; background:var(--ink-2); color-scheme:dark; }
+.indicator-context { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:12px 0; }
+.indicator-context p { font-size:12px; overflow-wrap:anywhere; }
+.indicator-empty { padding:32px 8px; }
+.indicator-series { margin-top:24px; }
+.indicator-chart { display:block; width:100%; max-height:280px; color:#ddc275; overflow:visible; margin-top:20px; }
+.indicator-stroke { animation:indicator-draw .8s ease-out both; }
+.indicator-record { display:grid; grid-template-columns:1fr 1fr; gap:20px; border-top:1px solid #ffffff18; padding:18px 0; overflow-wrap:anywhere; }
+.indicator-record h4 { margin:0 0 8px; }
+.indicator-record strong { font-size:26px; color:#ddc275; }
+.indicator-record p,.indicator-record small { font-size:12px; line-height:1.6; color:#aeb6c1; }
+.priority-provenance { display:grid; gap:8px; margin:20px 0; font-size:13px; overflow-wrap:anywhere; }
+.priority-provenance p { margin:0; }
+.priority-provenance summary { cursor:pointer; padding:12px 0; color:#ddc275; }
+.priority-actions { flex-wrap:wrap; }
+.priority-stage .priority-grid { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+@keyframes indicator-draw { from { opacity:0; } to { opacity:1; } }
+@media(max-width:850px) { .priority-stage .priority-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:700px) { .indicator-filters { grid-template-columns:1fr; padding:12px; } .indicator-record { grid-template-columns:1fr; gap:4px; } .indicator-context { align-items:flex-start; flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { .indicator-stroke { animation:none; } }

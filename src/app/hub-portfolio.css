@@ -1,0 +1,42 @@
+.portfolio-workspace,.consultant-operations { min-width:0; }
+.portfolio-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:24px 0 16px; }
+.portfolio-filters label,.consultant-select { display:grid; gap:8px; font-size:13px; }
+.portfolio-filters input,.portfolio-filters select,.consultant-select select,.consultant-operations input,.support-filters select { min-width:0; width:100%; min-height:48px; font-size:16px; padding:10px; border:1px solid var(--line-strong); border-radius:10px; background:var(--ink-2); color:var(--text); }
+.portfolio-context { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; }
+.portfolio-context p { font-size:12px; color:var(--muted); }
+.portfolio-cards { list-style:none; padding:0; margin:0; display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.portfolio-company { min-width:0; overflow-wrap:anywhere; }
+.portfolio-signals { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.portfolio-signals span { padding:6px 10px; border:1px solid var(--line); border-radius:8px; font-size:12px; color:var(--muted); }
+.portfolio-signals .portfolio-warning { color:var(--coral); }
+.portfolio-counts { display:flex; flex-wrap:wrap; gap:20px; }
+.portfolio-counts div { display:grid; gap:4px; }
+.portfolio-counts dt { font-size:11px; color:var(--muted); }
+.portfolio-counts dd { margin:0; font-size:24px; color:var(--gold-bright); }
+.portfolio-home-counts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin:24px 0; }
+.portfolio-home-counts div { padding:16px; border:1px solid var(--line); border-radius:12px; }
+.portfolio-home-counts dt { font-size:12px; color:var(--muted); }
+.portfolio-home-counts dd { margin:8px 0 0; font-size:30px; color:var(--gold-bright); }
+.company-profile:focus,.support-request:focus { outline:2px solid var(--gold-bright); outline-offset:4px; }
+.consultant-table-wrapper { container-type:inline-size; overflow:auto; max-width:100%; margin-top:20px; max-height:560px; }
+.consultant-table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
+.consultant-table caption { text-align:start; padding:12px 0; color:var(--muted); }
+.consultant-table th,.consultant-table td { text-align:start; padding:16px 12px; border-bottom:1px solid var(--line); }
+.consultant-table thead { position:sticky; inset-block-start:0; z-index:2; background:var(--ink-2); }
+.consultant-table tbody th { position:sticky; inset-inline-start:0; background:var(--ink-2); }
+.consultant-select { max-width:340px; }
+.support-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:20px; }
+.support-filters label { display:grid; gap:8px; font-size:13px; }
+@container(width < 650px) {
+  .consultant-table,.consultant-table tbody,.consultant-table tr,.consultant-table th,.consultant-table td { display:block; }
+  .consultant-table thead { display:none; }
+  .consultant-table tr { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:16px; }
+  .consultant-table tbody th { position:static; }
+  .consultant-table td:nth-child(2)::before { content:'Empresas: '; }
+  .consultant-table td:nth-child(3)::before { content:'Apoios em aberto: '; }
+  .consultant-table td:nth-child(4)::before { content:'Apoios concluídos: '; }
+  .consultant-table td:nth-child(5)::before { content:'Revisões pendentes na carteira: '; }
+  .consultant-table td:nth-child(6)::before { content:'Limite informado de empresas: '; }
+}
+@media(max-width:850px) { .portfolio-cards { grid-template-columns:minmax(0,1fr); } .portfolio-filters,.support-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:550px) { .portfolio-filters,.support-filters { grid-template-columns:minmax(0,1fr); } .portfolio-home-counts { grid-template-columns:repeat(2,minmax(0,1fr)); } }

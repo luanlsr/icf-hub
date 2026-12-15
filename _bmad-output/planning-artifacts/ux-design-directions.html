@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ICF Hub · Direções visuais</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif; background:#0b1020; color:#eef2ff; }
+    * { box-sizing:border-box; } body { margin:0; background:linear-gradient(135deg,#0b1020,#111a34); }
+    .wrap { max-width:1280px; margin:auto; padding:32px 20px 56px; }
+    header { display:flex; justify-content:space-between; gap:24px; align-items:end; margin-bottom:24px; }
+    h1 { margin:0; font-size:clamp(28px,5vw,54px); letter-spacing:-.04em; } p { color:#aeb9d4; max-width:720px; line-height:1.6; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 24px; }
+    button { min-height:44px; border:1px solid #33405e; color:#dfe7ff; background:#151e38; border-radius:10px; padding:0 14px; cursor:pointer; }
+    button[aria-selected="true"] { background:#e5a83b; color:#17120a; border-color:#f4c86d; font-weight:700; }
+    .direction { display:none; grid-template-columns:1fr 1.25fr; gap:24px; padding:24px; border:1px solid #33405e; border-radius:20px; background:#101932; }
+    .direction.active { display:grid; } .meta h2 { margin:0 0 8px; font-size:28px; } .meta strong { color:#f4c86d; }
+    .phone { border-radius:22px; padding:18px; min-height:360px; background:var(--surface,#f4f1ea); color:var(--ink,#172036); box-shadow:0 18px 50px #05081266; }
+    .phone-top { display:flex; justify-content:space-between; font-size:12px; opacity:.7; } .phone h3 { margin:26px 0 5px; font-size:23px; }
+    .metric { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:8px; margin:20px 0; } .metric span { padding:12px; border-radius:10px; background:var(--soft,#e5e9f2); font-size:12px; }
+    .priority { padding:15px; border-radius:12px; background:var(--accent,#e5a83b); color:#17120a; } .bar { height:7px; border-radius:20px; background:var(--bar,#273759); overflow:hidden; margin-top:12px; } .bar i { display:block; height:100%; width:68%; background:var(--accent,#e5a83b); }
+    .a { --surface:#f5f2ea; --ink:#1a2235; --soft:#e6ebf4; --accent:#d99332; --bar:#cad3e1; }
+    .b { --surface:#0c1428; --ink:#edf3ff; --soft:#17233d; --accent:#70d6b2; --bar:#283a5c; }
+    .c { --surface:#fbf8f2; --ink:#273142; --soft:#efe7d8; --accent:#c46b4d; --bar:#d9cbb8; }
+    .d { --surface:#151921; --ink:#f2f2ed; --soft:#242a33; --accent:#87a8ff; --bar:#343d4d; }
+    .e { --surface:#eff7f4; --ink:#143a38; --soft:#d7ece4; --accent:#1e8d78; --bar:#bad8cd; }
+    .f { --surface:#fff; --ink:#252525; --soft:#f0f0f0; --accent:#3a62bd; --bar:#d6dbe7; }
+    @media (max-width:760px){ header{display:block}.direction.active{grid-template-columns:1fr}.wrap{padding:24px 14px 40px} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><div><p>ICF Hub · exploração visual · dados demonstrativos</p><h1>Escolha a sensação do produto.</h1><p>Compare direções antes de fixar tokens e componentes. A escolha pode combinar elementos.</p></div></header>
+    <nav class="tabs" aria-label="Direções visuais">
+      <button aria-selected="true" data-direction="a">A · Graphite</button><button aria-selected="false" data-direction="b">B · Obsidian</button><button aria-selected="false" data-direction="c">C · Porcelain</button><button aria-selected="false" data-direction="d">D · Ledger</button><button aria-selected="false" data-direction="e">E · Aurora</button><button aria-selected="false" data-direction="f">F · Editorial</button>
+    </nav>
+    <section class="direction active" data-panel="a"><div class="meta"><h2>Graphite</h2><p>Neutro, preciso e denso para B2B. Ideal para iLimit Management e operação de carteira.</p><p><strong>Fonte:</strong> sans de produto · <strong>Assinatura:</strong> faixa de métricas e divisores finos.</p></div><div class="phone a"><div class="phone-top"><span>iLimit Management</span><span>12:40</span></div><h3>Prioridades da carteira</h3><p>3 empresas precisam de atenção nesta semana.</p><div class="metric"><span>Carteira<br><b>24</b></span><span>Em risco<br><b>3</b></span><span>Sem dados<br><b>5</b></span></div><div class="priority"><b>Prioridade principal</b><br>Completar dados de Comercial · 3 empresas<div class="bar"><i></i></div></div></div></section>
+    <section class="direction" data-panel="b"><div class="meta"><h2>Obsidian</h2><p>Escuro, técnico e controlado. Para uma experiência premium de inteligência e análise.</p><p><strong>Fonte:</strong> sans compacta · <strong>Assinatura:</strong> contraste de superfícies e accent verde controlado.</p></div><div class="phone b"><div class="phone-top"><span>Portal do Cliente</span><span>Agora</span></div><h3>Seu próximo avanço</h3><p>Dados suficientes para revisar sua prioridade.</p><div class="metric"><span>ICF<br><b>Em análise</b></span><span>XP<br><b>1.240</b></span><span>Plano<br><b>68%</b></span></div><div class="priority"><b>Operação</b><br>Documentar o processo crítico da semana<div class="bar"><i></i></div></div></div></section>
+    <section class="direction" data-panel="c"><div class="meta"><h2>Porcelain</h2><p>Claro, quente e calmo. Para reduzir a ansiedade de usuários menos familiarizados com dados.</p><p><strong>Fonte:</strong> sans humanista · <strong>Assinatura:</strong> superfícies suaves e explicações próximas.</p></div><div class="phone c"><div class="phone-top"><span>Seu diagnóstico</span><span>Atualizado hoje</span></div><h3>Vamos avançar juntos</h3><p>Você já concluiu 4 de 6 etapas do diagnóstico inicial.</p><div class="metric"><span>Progresso<br><b>68%</b></span><span>Dados<br><b>12 fontes</b></span><span>Ação<br><b>1 agora</b></span></div><div class="priority"><b>Próximo passo</b><br>Responder as perguntas de Operação<div class="bar"><i></i></div></div></div></section>
+    <section class="direction" data-panel="d"><div class="meta"><h2>Ledger</h2><p>Sóbrio, exato e confiável. Para indicadores, auditoria, governança e decisões de gestão.</p><p><strong>Fonte:</strong> sans institucional · <strong>Assinatura:</strong> tabelas legíveis e status semântico.</p></div><div class="phone d"><div class="phone-top"><span>Visão executiva</span><span>Período: mês</span></div><h3>O que mudou</h3><p>Resultados exibidos com origem e período.</p><div class="metric"><span>Performance<br><b>+12,4%</b></span><span>Fontes<br><b>8 válidas</b></span><span>Risco<br><b>Baixo</b></span></div><div class="priority"><b>Revisão recomendada</b><br>Validar origem dos dados de Tráfego<div class="bar"><i></i></div></div></div></section>
+    <section class="direction" data-panel="e"><div class="meta"><h2>Aurora</h2><p>Escuro com luz controlada. Para destacar o momento de descoberta sem espalhar efeitos.</p><p><strong>Fonte:</strong> sans expressiva · <strong>Assinatura:</strong> um único brilho de marca por tela.</p></div><div class="phone e"><div class="phone-top"><span>ICF Hub</span><span>Seu momento</span></div><h3>O gargalo ficou claro</h3><p>Agora você pode transformar a leitura em ação.</p><div class="metric"><span>Dimensão<br><b>Comercial</b></span><span>Prioridade<br><b>Alta</b></span><span>Confiança<br><b>Boa</b></span></div><div class="priority"><b>Começar plano</b><br>Reduzir tempo de resposta aos leads<div class="bar"><i></i></div></div></div></section>
+    <section class="direction" data-panel="f"><div class="meta"><h2>Editorial</h2><p>Claro, expressivo e orientado à narrativa. Para tornar a evolução da empresa mais memorável.</p><p><strong>Fonte:</strong> sans de interface + display nos destaques · <strong>Assinatura:</strong> números protagonistas.</p></div><div class="phone f"><div class="phone-top"><span>História da empresa</span><span>2026</span></div><h3>Da leitura à evolução</h3><p>Uma visão resumida do movimento da sua empresa.</p><div class="metric"><span>Hoje<br><b>Estruturando</b></span><span>Foco<br><b>Operação</b></span><span>Avanço<br><b>+2 etapas</b></span></div><div class="priority"><b>Capítulo atual</b><br>Transformar processo em rotina mensurável<div class="bar"><i></i></div></div></div></section>
+  </main>
+  <script>document.querySelectorAll('[data-direction]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-direction]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel===b.dataset.direction));}));</script>
+</body></html>

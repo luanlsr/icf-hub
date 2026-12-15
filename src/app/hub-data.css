@@ -1,0 +1,17 @@
+.data-workspace .data-form :is(input,select) { min-height: 48px; font-size: 1rem; }
+.data-workspace :is(button,summary) { min-height: 44px; }
+.data-workspace :is(input,select):user-invalid { border-color: var(--coral); }
+.data-field-error { color: var(--coral); font-size: 13px; display: block; }
+.data-record, .sync-execution { overflow-wrap: anywhere; }
+.import-rows { display: grid; gap: 10px; margin: 14px 0; }
+.import-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.import-row summary { cursor: pointer; color: var(--text); align-content: center; overflow-wrap: anywhere; }
+.import-row .goal-fields { margin-top: 8px; }
+.connector-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.connector-panel legend { color: var(--muted); margin-bottom: 10px; }
+.connector-panel form { margin-bottom: 12px; }
+.connector-panel .data-checkbox { display: flex; align-items: center; gap: 8px; }
+.connector-panel .data-checkbox input { width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: var(--gold); }
+.sync-execution .secondary-button { margin-top: 10px; }
+.sync-execution progress { display: block; width: min(100%,220px); accent-color: var(--gold); margin-block: 12px; }
+.data-workspace button:disabled { opacity: .55; cursor: default; }

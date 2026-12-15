@@ -1,0 +1,14 @@
+services:
+  postgres-tests:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: icfhub_security_tests
+      POSTGRES_USER: icfhub_test_admin
+      POSTGRES_PASSWORD: local-test-only
+    ports:
+      - "127.0.0.1:25439:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U icfhub_test_admin -d icfhub_security_tests"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
