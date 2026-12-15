@@ -34,6 +34,7 @@ import {SupportView,supportStates,type SupportDraft,type SupportRequest,type Sup
 import {CompanyProfile} from './hub-company-profile';
 import {CompanyPortfolio} from './hub-portfolio';
 import {CrmWorkspace,OrganizationStudio} from './hub-crm';
+import {OperationsHub} from './hub-operations';
 import {ConsultantDirectory,useCrmSession} from './use-crm-session';
 import {DimensionActivity} from './hub-dimension-activity';
 import {WorkloadChart} from './hub-charts';
@@ -44,7 +45,7 @@ import type {CommentTarget,ConsultativeComment} from './hub-comments';
 import type {ActionChanges,GoalChanges} from './hub-item-editors';
 import {CompanySetup,initialBusinessUnits,initialCompanyDetails,type BusinessUnit,type CompanyDetails} from './hub-company-setup';
 import {AccessWorkspace,type AccessInvite,type AccessMember,type SupportGrant} from './hub-access';
-import {accessApiConfig,changeAccessMemberStatus,createAccessInvitation,listAccessInvitations,listAccessMembers,listAccessUnits,revokeAccessInvitation,type AccessInvitationDto,type AccessMemberDto} from '@/lib/access-api';
+import {accessApiConfig,changeAccessMemberStatus,createAccessInvitation,createSupportGrant,listAccessInvitations,listAccessMembers,listAccessUnits,listSupportGrants,revokeAccessInvitation,revokeSupportGrant,type AccessInvitationDto,type AccessMemberDto,type SupportGrantDto} from '@/lib/access-api';
 import {Questionnaire,diagnosticQuestionnaireVersion} from './hub-questionnaire';
 import type {DiagnosticEvidence,EvidenceDraft} from './hub-diagnostic-evidence';
 import {DiagnosticHistory,type DiagnosticSnapshot} from './hub-diagnostic-history';
@@ -80,6 +81,10 @@ const apiMemberRoleToUi: Record<string, AccessMember['role']> = {Owner:'Administ
 function mapApiMember(item: AccessMemberDto): AccessMember {
  return {id:item.id,name:item.name,email:item.email,role:apiMemberRoleToUi[item.role] ?? 'Visualizador',unitIds:item.unitIds,status:apiStatusToUi[item.status] ?? 'Suspensa'};
 }
+function mapApiGrant(item: SupportGrantDto): SupportGrant {
+ const status = item.active ? 'Ativo' : new Date(item.expiresAt).getTime() <= Date.now() ? 'Expirado' : 'Revogado';
+ return {id:item.id,reason:item.reason,scope:item.scope,expiresAt:item.expiresAt.slice(0,10),status};
+}
 export default function Home(){
  const [area,setArea]=useState<Area>('management'); const [tab,setTab]=useState<Tab>('overview'); const [onboardingStep,setOnboardingStep]=useState(0); const [questionIndex,setQuestionIndex]=useState(0); const [answers,setAnswers]=useState<Record<number,string>>({});
  const [actions,setActions]=useState<PlanAction[]>(exampleActions);
@@ -95,7 +100,7 @@ export default function Home(){
  useEffect(()=>{
    if(!accessApiConfig) return;
    let cancelled=false;
-   Promise.all([listAccessInvitations(accessApiConfig),listAccessMembers(accessApiConfig),listAccessUnits(accessApiConfig)]).then(([invitations,members,units])=>{if(!cancelled){setAccessInvites(invitations.map(mapApiInvitation));setAccessMembers(members.map(mapApiMember));setBusinessUnits(units);}}).catch(()=>{if(!cancelled) notify({title:'API de acessos indisponível',detail:'A demonstração local continua ativa até a sessão ser configurada.',page:'setup'});});
+   Promise.all([listAccessInvitations(accessApiConfig),listAccessMembers(accessApiConfig),listAccessUnits(accessApiConfig),listSupportGrants(accessApiConfig)]).then(([invitations,members,units,grants])=>{if(!cancelled){setAccessInvites(invitations.map(mapApiInvitation));setAccessMembers(members.map(mapApiMember));setBusinessUnits(units);setSupportGrants(grants.map(mapApiGrant));}}).catch(()=>{if(!cancelled) notify({title:'API de acessos indisponível',detail:'A demonstração local continua ativa até a sessão ser configurada.',page:'setup'});});
    return ()=>{cancelled=true;};
  },[]);
  const [warningDays,setWarningDays] = useState(0);
@@ -240,12 +245,19 @@ export default function Home(){
    notify({title:'Status de acesso atualizado',detail:'Alteração demonstrativa registrada.',page:'setup'});
  }
 
- function grantSupport(grant: Omit<SupportGrant,'id'|'status'>) {
+ async function grantSupport(grant: Omit<SupportGrant,'id'|'status'>) {
+   if(accessApiConfig){
+     const created=await createSupportGrant(accessApiConfig,grant);
+     setSupportGrants(current=>[mapApiGrant(created),...current]);
+     notify({title:'Suporte temporário concedido na API',detail:'Escopo: '+grant.scope+' · expira em '+grant.expiresAt,page:'setup'});
+     return;
+   }
    setSupportGrants(current=>[{...grant,id:crypto.randomUUID(),status:'Ativo'},...current]);
    notify({title:'Suporte temporário concedido',detail:'Escopo: '+grant.scope+' · expira em '+grant.expiresAt,page:'setup'});
  }
 
- function revokeSupport(id: string) {
+ async function revokeSupport(id: string) {
+   if(accessApiConfig) await revokeSupportGrant(accessApiConfig,id);
    setSupportGrants(current=>current.map(grant=>grant.id===id?{...grant,status:'Revogado'}:grant));
    notify({title:'Acesso temporário revogado',detail:'A operação demonstrativa foi registrada.',page:'setup'});
  }
@@ -554,6 +566,7 @@ export default function Home(){
              : <ClientDashboard answered={Object.keys(answers).length} questions={diagnosticQuestions.length}
                  metrics={dataWorkspace.state.records.length} records={dataWorkspace.state.records} company={companies[0]} actions={actions} earned={earned} xpLabel={xpLabel} goals={goals} units={businessUnits} onNavigate={navigate} />)}
  {tab==='crm'&&area==='management'&&<CrmWorkspace initialCompany={crmCompany} companies={companies} crm={crm} onOpen={openCompany} onNavigate={navigate}/>}
+ {tab==='operations'&&area==='management'&&<OperationsHub/>}
  {tab==='organization'&&area==='management'&&<OrganizationStudio companies={companies} crm={crm} onNavigate={navigate}/>}
  {area==='client'&&['actions','goals','data','reports','priorities'].includes(tab)&&<DimensionActivity actions={actions} goals={goals} metrics={dataWorkspace.state.records.filter(r=>r.companyId===companies[0].id).map(r=>r.versions[0])} initial={tab==='goals'?'Metas':tab==='data'?'Indicadores':'Ações'} onNavigate={navigate}/>}
  {area==='client'&&tab==='dimension-comercial'&&<RetailStudio units={businessUnits} onNavigate={navigate}/>}

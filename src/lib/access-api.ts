@@ -15,6 +15,7 @@ export type AccessInvitationDto = {
 
 export type AccessMemberDto = { id: string; name: string; email: string; role: string; status: string; unitIds: string[] };
 export type AccessUnitDto = { id: string; name: string; location: string; owner: string };
+export type SupportGrantDto = { id: string; reason: string; scope: string; expiresAt: string; active: boolean };
 
 const roleToApi: Record<string, string> = {
   Administrador: 'Administrator',
@@ -67,6 +68,21 @@ export function listAccessUnits(config: AccessApiConfig) {
 
 export function changeAccessMemberStatus(config: AccessApiConfig, memberId: string, activate: boolean) {
   return request<void>(config, `/api/v1/tenants/${config.tenantId}/access/members/${memberId}/${activate ? 'activate' : 'suspend'}`, { method: 'POST', body: '{}' });
+}
+
+export function listSupportGrants(config: AccessApiConfig) {
+  return request<SupportGrantDto[]>(config, `/api/v1/tenants/${config.tenantId}/access/support-grants`);
+}
+
+export function createSupportGrant(config: AccessApiConfig, input: { reason: string; scope: string; expiresAt: string }) {
+  return request<SupportGrantDto>(config, `/api/v1/tenants/${config.tenantId}/access/support-grants`, {
+    method: 'POST',
+    body: JSON.stringify({ ...input, expiresAt: `${input.expiresAt}T23:59:59.000Z` }),
+  });
+}
+
+export function revokeSupportGrant(config: AccessApiConfig, grantId: string) {
+  return request<void>(config, `/api/v1/tenants/${config.tenantId}/access/support-grants/${grantId}`, { method: 'DELETE' });
 }
 
 export function createAccessInvitation(config: AccessApiConfig, input: { email: string; role: string; unitIds: string[]; expiresAt: string }) {

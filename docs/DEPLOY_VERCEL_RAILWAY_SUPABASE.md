@@ -53,7 +53,7 @@ Conectar o repositório ao Railway, manter **Root Directory = raiz** e usar `rai
 - Builder: Dockerfile, `apps/api/Dockerfile`.
 - Variáveis: `ASPNETCORE_ENVIRONMENT=Production`, `Cors__AllowedOrigins` com a origem HTTPS exata da Vercel e `ConnectionStrings__IcfHub` conforme `infra/deploy/railway.env.example`.
 - `PORT` é fornecida pelo Railway; a API escuta em `0.0.0.0` nessa porta. O container usa 8080 como padrão fora da plataforma.
-- `/health/live` confirma somente que o processo HTTP iniciou; não certifica banco, RLS ou autenticação.
+- `/health/live` confirma somente que o processo HTTP iniciou. O Railway usa `/health/ready`, que verifica a conectividade do banco sem consultar dados de tenant; ele não certifica RLS ou autenticação.
 - O Railway termina TLS na borda. O container recebe HTTP interno; redirecionamento HTTPS permanece apenas em Development para evitar loops no proxy.
 - O container executa sem root e não contém credenciais de banco.
 - O build Docker usa `IncludeEfDesignTime=false` para excluir ferramentas de migrations e suas dependências do runtime. O tooling local permanece disponível; alertas das versões design-time devem ser resolvidos na manutenção dessas ferramentas.

@@ -18,8 +18,8 @@ export function AccessWorkspace({ units, members, invites, grants, onInvite, onT
   grants: SupportGrant[];
   onInvite: (invite: Omit<AccessInvite, 'id' | 'status'>) => void | Promise<void>;
   onToggleMember: (id: string) => void;
-  onGrant: (grant: Omit<SupportGrant, 'id' | 'status'>) => void;
-  onRevokeGrant: (id: string) => void;
+  onGrant: (grant: Omit<SupportGrant, 'id' | 'status'>) => void | Promise<void>;
+  onRevokeGrant: (id: string) => void | Promise<void>;
   onRevokeInvite?: (id: string, reason: string) => void | Promise<void>;
 }) {
   const [feedback, setFeedback] = useState('');
@@ -49,7 +49,7 @@ export function AccessWorkspace({ units, members, invites, grants, onInvite, onT
     setRevokingInvite(null);
     setFeedback('Convite revogado com registro de auditoria.');
   }
-  function submitSupport(event: FormEvent<HTMLFormElement>) {
+  async function submitSupport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const scope = String(fields.get('scope') ?? '');
@@ -59,7 +59,7 @@ export function AccessWorkspace({ units, members, invites, grants, onInvite, onT
       setFeedback('Informe o escopo, a justificativa e uma validade futura.');
       return;
     }
-    onGrant({ scope, reason, expiresAt });
+    await onGrant({ scope, reason, expiresAt });
     event.currentTarget.reset();
     setFeedback('Acesso temporário de suporte concedido nesta sessão.');
   }
@@ -77,7 +77,7 @@ export function AccessWorkspace({ units, members, invites, grants, onInvite, onT
       <section className="insight-panel"><header className="insight-heading"><div><h2>Suporte iLimit</h2><p>Acesso limitado, justificado e com data de expiração.</p></div><Clock3 size={20} aria-hidden="true" /></header>
         <div className="access-switcher" role="group" aria-label="Tipo de operação"><button type="button" aria-pressed={form === 'invite'} onClick={() => setForm('invite')}>Convites</button><button type="button" aria-pressed={form === 'support'} onClick={() => setForm('support')}>Suporte temporário</button></div>
         {form === 'support' && <form className="data-form access-editor" aria-label="Conceder suporte temporário" onSubmit={submitSupport}><label>Escopo permitido<select name="scope" defaultValue="empresa"><option value="empresa">Empresa inteira</option><option value="estrutura">Estrutura e filiais</option><option value="dados">Dados e integrações</option><option value="governança">Privacidade e governança</option></select></label><label>Justificativa<textarea name="reason" rows={4} maxLength={500} placeholder="Descreva o problema que será investigado." required /></label><label>Expira em<input name="expiresAt" type="date" min={today()} required /></label><button className="primary-button" type="submit">Conceder acesso temporário</button></form>}
-        <ul className="support-grants">{grants.map(grant => <li key={grant.id}><div><strong>{grant.scope}</strong><small>{grant.reason}</small><small>Expira em {grant.expiresAt}</small></div><span className="pill">{grant.status}</span>{grant.status === 'Ativo' && <button type="button" className="secondary-button" onClick={() => onRevokeGrant(grant.id)}>Revogar</button>}</li>)}</ul>
+        <ul className="support-grants">{grants.map(grant => <li key={grant.id}><div><strong>{grant.scope}</strong><small>{grant.reason}</small><small>Expira em {grant.expiresAt}</small></div><span className="pill">{grant.status}</span>{grant.status === 'Ativo' && <button type="button" className="secondary-button" onClick={() => void onRevokeGrant(grant.id)}>Revogar</button>}</li>)}</ul>
       </section>
     </div>
     <p className="goal-feedback" role="status">{feedback}</p>

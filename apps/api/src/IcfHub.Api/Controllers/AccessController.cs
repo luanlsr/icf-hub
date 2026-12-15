@@ -168,6 +168,23 @@ public sealed class AccessController(AppDbContext db, AccessService access, Audi
         catch (UnauthorizedAccessException) { return StatusCode(StatusCodes.Status403Forbidden); }
     }
 
+    [HttpGet("support-grants")]
+    public async Task<ActionResult<IReadOnlyList<SupportGrantResponse>>> ListSupportGrants(Guid tenantId, CancellationToken cancellationToken)
+    {
+        if (!currentUser.IsAuthenticated) return Unauthorized();
+        try
+        {
+            await access.RequireTenantManagerAsync(tenantId, currentUser.UserId, cancellationToken);
+            var now = DateTimeOffset.UtcNow;
+            return await db.SupportAccessGrants.AsNoTracking()
+                .Where(item => item.TenantId == tenantId)
+                .OrderByDescending(item => item.CreatedAt)
+                .Select(item => new SupportGrantResponse(item.Id, item.Reason, item.Scope, item.ExpiresAt, item.RevokedAt == null && item.ExpiresAt > now))
+                .ToListAsync(cancellationToken);
+        }
+        catch (UnauthorizedAccessException) { return StatusCode(StatusCodes.Status403Forbidden); }
+    }
+
     [HttpDelete("support-grants/{grantId:guid}")]
     public async Task<IActionResult> RevokeSupport(Guid tenantId, Guid grantId, CancellationToken cancellationToken)
     {

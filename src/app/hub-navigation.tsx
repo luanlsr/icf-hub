@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import {
   Bell, Building2, ChevronDown, ChevronRight, ClipboardList, Database, FileText,
   Gauge, Handshake, History, LayoutDashboard, LockKeyhole, Menu, Plug,
-  Columns3, Store, Network, Settings2, Sparkles, Target, Trophy, UsersRound, X, type LucideIcon,
+  Columns3, Store, Network, Settings2, Sparkles, Target, Trophy, UsersRound, Workflow, X, type LucideIcon,
 } from 'lucide-react';
 import { dimensionLinks, type DimensionTab } from './hub-dimension-links';
 
@@ -12,6 +12,7 @@ export const hubPages = {
   ...Object.fromEntries(dimensionLinks.map(dimension => [dimension.tab, { label: dimension.name, icon: dimension.icon }])) as Record<DimensionTab, { label: string; icon: LucideIcon }>,
   overview: { label: 'Visão geral', icon: LayoutDashboard },
   crm: { label: 'CRM e agenda', icon: Columns3 },
+  operations: { label: 'CRM comercial e Work', icon: Workflow },
   organization: { label: 'Estrutura da iLimit', icon: Network },
   retail: { label: 'Produtos e lojas', icon: Store },
   companies: { label: 'Empresas', icon: Building2 },
@@ -39,7 +40,7 @@ export type Navigate = (tab: Tab, origin?: HTMLElement) => void;
 
 const groups: Record<Area, { label: string; tabs: Tab[] }[]> = {
   management: [
-    { label: 'Carteira', tabs: ['crm', 'companies', 'consultants', 'organization', 'history', 'reports'] },
+    { label: 'Carteira', tabs: ['crm', 'operations', 'companies', 'consultants', 'organization', 'history', 'reports'] },
     { label: 'Operação', tabs: ['integrations', 'support', 'notifications', 'account', 'governance'] },
   ],
   client: [

@@ -91,6 +91,19 @@ var app = builder.Build();
 // Railway terminates TLS at its edge and forwards HTTP to the container.
 // Liveness does not certify database readiness or authentication completion.
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/health/ready", async (AppDbContext db, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        return await db.Database.CanConnectAsync(cancellationToken)
+            ? Results.Ok(new { status = "ready" })
+            : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+    catch
+    {
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+});
 if (app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 if (allowedOrigins.Length > 0) app.UseCors("frontend");
 app.UseAuthentication();
