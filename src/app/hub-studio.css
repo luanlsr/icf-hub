@@ -217,4 +217,7 @@ dialog:modal { overscroll-behavior:contain; width:min(540px,calc(100% - 28px)); 
 @media(max-width:1100px) { .automation-grid { grid-template-columns:1fr; }.lead-board { grid-template-columns:repeat(3,minmax(190px,1fr)); }.work-board { grid-template-columns:repeat(2,minmax(220px,1fr)); } }
 @media(max-width:680px) { .operations-hero,.operations-toolbar { align-items:flex-start; flex-direction:column; }.operations-hero-orbit { align-self:flex-end; }.pipeline-summary { grid-template-columns:1fr; }.lead-board,.work-board { grid-template-columns:repeat(1,minmax(250px,1fr)); overflow:visible; }.operations-search { width:100%; }.work-kpis { width:100%; }.work-kpis span { flex:1; } }
 @media(max-width:760px) { .project-grid { grid-template-columns:1fr; }.work-subtabs { overflow:auto; width:100%; }.work-subtabs button { white-space:nowrap; }.calendar-row { grid-template-columns:80px 1fr auto; } }
+.operation-record-dialog::backdrop { overflow:hidden; overscroll-behavior:contain; }
+.operation-record-dialog .detail-dialog > form:first-child { justify-self:end; }
+.operation-record-dialog .detail-history p { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
 @media(prefers-reduced-motion:reduce) { .operations-tabs button,.lead-card,.work-card,.automation-card { transition:none; } }
