@@ -42,8 +42,66 @@ function ConversionBridge() {
   return <section className="conversion-bridge"><header><div><span className="motion-overline">CRM → ICF WORK</span><h3>Transição assistida</h3><p>Transforme uma oportunidade aprovada em execução acompanhável.</p></div><ArrowRight size={21} /></header><div className="conversion-steps">{steps.map((item, index) => <div className={`conversion-step ${index <= step ? 'is-done' : ''}`} key={item.title}><span>{index + 1}</span><div><strong>{item.title}</strong><small>{item.detail}</small></div>{index < steps.length - 1 && <i aria-hidden="true" />}</div>)}</div><button type="button" className="primary-button" onClick={() => setStep(current => Math.min(steps.length - 1, current + 1))} disabled={step === steps.length - 1}>{steps[step].action}</button>{step === steps.length - 1 && <button type="button" className="secondary-button" onClick={() => setStep(0)}>Reiniciar demonstração</button>}</section>;
 }
 
+type WorkDraft = Pick<WorkItem, 'title' | 'company' | 'priority' | 'due' | 'dimension'>;
+
+function WorkTaskForm({ project, onCreate }: {
+  project?: Project;
+  onCreate: (draft: WorkDraft, project?: Project) => void;
+}) {
+  const [feedback, setFeedback] = useState('');
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const title = String(fields.get('title') ?? '').trim();
+    const due = String(fields.get('due') ?? '');
+    if (!title || !due) return;
+
+    onCreate({
+      title,
+      due,
+      company: String(fields.get('company') ?? '').trim(),
+      priority: fields.get('priority') as WorkItem['priority'],
+      dimension: String(fields.get('dimension')),
+    }, project);
+    form.reset();
+    setFeedback(`Tarefa criada no backlog: ${title}.`);
+  }
+
+  return (
+    <details className="operations-editor">
+      <summary><Plus size={15} aria-hidden="true" /> {project ? 'Adicionar tarefa ao projeto' : 'Criar tarefa'}</summary>
+      <form className="data-form operations-form" aria-label={project ? 'Nova tarefa do projeto' : 'Nova tarefa do quadro'} onSubmit={submit}>
+        <label>
+          Título (obrigatório)
+          <input name="title" required maxLength={140} pattern={String.raw`.*\S.*`} title="Digite ao menos um caractere que não seja espaço." />
+        </label>
+        {!project && <label>Empresa<input name="company" defaultValue="Horizonte Mobile" /></label>}
+        <div className="form-row">
+          <label>
+            Dimensão
+            <select name="dimension">
+              <option>Operação</option><option>Comercial</option><option>Dados</option><option>Marketing</option>
+            </select>
+          </label>
+          <label>
+            Prioridade
+            <select name="priority">
+              <option>Alta</option><option>Média</option><option>Baixa</option>
+            </select>
+          </label>
+        </div>
+        <label>Prazo (obrigatório)<input name="due" type="date" required /></label>
+        <button className="primary-button" type="submit">Criar tarefa</button>
+        <p className="helper operations-feedback" role="status">{feedback}</p>
+      </form>
+    </details>
+  );
+}
+
 function ProjectDetails({
-  project, tasks, comments, onClose, onComment, onMoveTask,
+  project, tasks, comments, onClose, onComment, onMoveTask, onCreateTask,
 }: {
   project: Project;
   tasks: WorkItem[];
@@ -51,6 +109,7 @@ function ProjectDetails({
   onClose: () => void;
   onComment: (message: string) => void;
   onMoveTask: (id: string, status: WorkStatus) => void;
+  onCreateTask: (draft: WorkDraft, project?: Project) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState('');
@@ -91,6 +150,7 @@ function ProjectDetails({
             </label>
           ))}
         </fieldset>
+        <WorkTaskForm project={project} onCreate={onCreateTask} />
         <form className="detail-comment" onSubmit={saveComment}>
           <label htmlFor="operation-project-comment">Comentário da sessão</label>
           <textarea id="operation-project-comment" rows={3} maxLength={500} value={draft} onChange={event => setDraft(event.target.value)} />
@@ -151,14 +211,16 @@ export function OperationsHub() {
     event.currentTarget.reset();
     setFeedback('Lead fictício adicionado ao funil.');
   }
-  function addWork(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const title = String(fields.get('title') ?? '').trim();
-    if (!title) { setFeedback('Informe o título da tarefa.'); return; }
-    setWork(current => [{ id: crypto.randomUUID(), title, company: String(fields.get('company') ?? 'Horizonte Mobile'), owner: 'Ana Lima', priority: String(fields.get('priority') ?? 'Média') as WorkItem['priority'], status: 'Backlog', due: String(fields.get('due') ?? '2026-12-20'), dimension: String(fields.get('dimension') ?? 'Operação') }, ...current]);
-    event.currentTarget.reset();
-    setFeedback('Tarefa fictícia criada no ICF Work.');
+  function addWork(draft: WorkDraft, project?: Project) {
+    const task: WorkItem = {
+      ...draft,
+      id: crypto.randomUUID(),
+      company: project?.company ?? (draft.company || 'Horizonte Mobile'),
+      owner: project?.owner ?? 'Ana Lima',
+      projectId: project?.id,
+      status: 'Backlog',
+    };
+    setWork(current => [task, ...current]);
   }
   function moveWork(id: string, status: WorkStatus) {
     setWork(current => current.map(item => item.id === id ? { ...item, status } : item));
@@ -179,12 +241,12 @@ export function OperationsHub() {
       <div className="lead-board">{leadStages.map(stage => <section className="lead-lane" key={stage} onDragOver={event => event.preventDefault()} onDrop={event => dropLead(event, stage)}><header><span><CircleDot size={14} />{stage}</span><b>{filteredLeads.filter(lead => lead.stage === stage).length}</b></header>{filteredLeads.filter(lead => lead.stage === stage).map(lead => <article className="lead-card" key={lead.id}><div className="lead-card-top"><span className="lead-drag-handle" draggable onDragStart={() => setDraggedLead(lead.id)} onDragEnd={() => setDraggedLead(null)} role="button" tabIndex={0} aria-label={`Arrastar lead ${lead.name}`}>⠿ arrastar</span><small>{lead.next}</small></div><strong>{lead.name}</strong><p>{lead.company}</p><div className="lead-card-meta"><b>{money(lead.value)}</b><span>{lead.owner}</span></div><label>Mover<select value={lead.stage} onChange={event => moveLead(lead.id, event.target.value as LeadStage)} aria-label={`Mover ${lead.name}`}>{leadStages.map(option => <option key={option}>{option}</option>)}</select></label>{lead.stage === 'Ganho' && <button type="button" className="lead-convert-button" onClick={() => convertLeadToWork(lead)}><Rocket size={13} /> Gerar projeto no Work</button>}</article>)}{!filteredLeads.some(lead => lead.stage === stage) && <small className="lane-placeholder">Solte leads aqui</small>}</section>)}</div>
       <details className="operations-editor"><summary><Plus size={15} /> Adicionar oportunidade</summary><form className="data-form operations-form" onSubmit={addLead}><label>Nome do contato<input name="name" required maxLength={80} autoComplete="name" /></label><label>Empresa<input name="company" required maxLength={100} /></label><div className="form-row"><label>Valor<input name="value" type="number" min="1" step="100" required inputMode="numeric" /></label><label>Origem<select name="source"><option>Manual</option><option>Indicação</option><option>Instagram</option><option>Evento</option><option>Site</option></select></label></div><label>Próximo contato<input name="next" type="date" required /></label><button className="primary-button" type="submit">Criar oportunidade</button></form></details>
     </section>}
-    {view === 'work' && <section className="operations-view" role="tabpanel"><div className="operations-toolbar"><div><span className="motion-overline">EXECUÇÃO OPERACIONAL</span><h3>{workView === 'tasks' ? 'Quadro de trabalho' : workView === 'projects' ? 'Projetos e ciclos' : workView === 'calendar' ? 'Calendário operacional' : 'Contratos e recorrência'}</h3></div><div className="work-kpis"><span><b>{work.filter(item => item.status === 'Em andamento').length}</b> em andamento</span><span><b>{projects.filter(item => item.status === 'Ativo').length}</b> projetos ativos</span></div></div><div className="work-subtabs" role="tablist" aria-label="Visões do ICF Work">{[['tasks','Tarefas'],['projects','Projetos'],['calendar','Calendário'],['contracts','Contratos']].map(([id,label]) => <button type="button" role="tab" aria-selected={workView === id} key={id} onClick={() => setWorkView(id as typeof workView)}>{label}</button>)}</div>{workView === 'tasks' && <><div className="work-board">{workStatuses.map(status => <section className="work-lane" key={status}><header><span>{status}</span><b>{work.filter(item => item.status === status).length}</b></header>{work.filter(item => item.status === status).map(item => <article className="work-card" key={item.id}><div className="work-card-top"><span className={`priority-${item.priority.toLowerCase()}`}>{item.priority}</span><time><Clock3 size={12} />{item.due}</time></div><strong>{item.title}</strong><p>{item.company} · {item.dimension}</p><div className="work-card-bottom"><span><UsersRound size={13} />{item.owner}</span><select value={item.status} onChange={event => moveWork(item.id, event.target.value as WorkStatus)} aria-label={`Status de ${item.title}`}>{workStatuses.map(option => <option key={option}>{option}</option>)}</select></div></article>)}</section>)}</div><details className="operations-editor"><summary><Plus size={15} /> Criar tarefa</summary><form className="data-form operations-form" onSubmit={addWork}><label>Título<input name="title" required maxLength={140} /></label><div className="form-row"><label>Empresa<input name="company" defaultValue="Horizonte Mobile" /></label><label>Dimensão<select name="dimension"><option>Operação</option><option>Comercial</option><option>Dados</option><option>Marketing</option></select></label></div><div className="form-row"><label>Prioridade<select name="priority"><option>Alta</option><option>Média</option><option>Baixa</option></select></label><label>Prazo<input name="due" type="date" required /></label></div><button className="primary-button" type="submit">Criar tarefa</button></form></details></>}{workView === 'projects' && <div className="project-grid">{projects.map(project => {
+    {view === 'work' && <section className="operations-view" role="tabpanel"><div className="operations-toolbar"><div><span className="motion-overline">EXECUÇÃO OPERACIONAL</span><h3>{workView === 'tasks' ? 'Quadro de trabalho' : workView === 'projects' ? 'Projetos e ciclos' : workView === 'calendar' ? 'Calendário operacional' : 'Contratos e recorrência'}</h3></div><div className="work-kpis"><span><b>{work.filter(item => item.status === 'Em andamento').length}</b> em andamento</span><span><b>{projects.filter(item => item.status === 'Ativo').length}</b> projetos ativos</span></div></div><div className="work-subtabs" role="tablist" aria-label="Visões do ICF Work">{[['tasks','Tarefas'],['projects','Projetos'],['calendar','Calendário'],['contracts','Contratos']].map(([id,label]) => <button type="button" role="tab" aria-selected={workView === id} key={id} onClick={() => setWorkView(id as typeof workView)}>{label}</button>)}</div>{workView === 'tasks' && <><div className="work-board">{workStatuses.map(status => <section className="work-lane" key={status}><header><span>{status}</span><b>{work.filter(item => item.status === status).length}</b></header>{work.filter(item => item.status === status).map(item => <article className="work-card" key={item.id}><div className="work-card-top"><span className={`priority-${item.priority.toLowerCase()}`}>{item.priority}</span><time><Clock3 size={12} />{item.due}</time></div><strong>{item.title}</strong><p>{item.company} · {item.dimension}</p><div className="work-card-bottom"><span><UsersRound size={13} />{item.owner}</span><select value={item.status} onChange={event => moveWork(item.id, event.target.value as WorkStatus)} aria-label={`Status de ${item.title}`}>{workStatuses.map(option => <option key={option}>{option}</option>)}</select></div></article>)}</section>)}</div><WorkTaskForm onCreate={addWork} /></>}{workView === 'projects' && <div className="project-grid">{projects.map(project => {
       const tasks = work.filter(task => task.projectId === project.id);
       const completed = tasks.filter(task => task.status === 'Concluído').length;
       const progress = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
       return <article className="project-card" key={project.id}><div className="project-card-top"><span>{project.status}</span><b>{progress}%</b></div><strong>{project.name}</strong><p>{project.company} · {project.owner}</p><div className="project-progress"><span style={{ transform: `scaleX(${progress / 100})` }} /></div><small>Entrega prevista em {project.due}</small><button type="button" className="secondary-button" onClick={() => setSelectedProjectId(project.id)}>Abrir projeto <ArrowRight size={14} /></button></article>;
-    })}</div>}{workView === 'calendar' && <div className="calendar-list">{[...work.map(item => ({ date: item.due, label: item.title, company: item.company, kind: 'Tarefa' })), ...projects.map(item => ({ date: item.due, label: item.name, company: item.company, kind: 'Projeto' }))].sort((a,b) => a.date.localeCompare(b.date)).map(item => <div className="calendar-row" key={`${item.kind}-${item.label}`}><time>{item.date}</time><span><strong>{item.label}</strong><small>{item.kind} · {item.company}</small></span><Clock3 size={15} /></div>)}</div>}{workView === 'contracts' && <div className="contracts-table"><div className="contracts-head"><span>Empresa</span><span>Plano</span><span>Valor</span><span>Renovação</span><span>Status</span></div>{contracts.map(contract => <div className="contracts-row" key={contract.id}><strong>{contract.company}</strong><span>{contract.plan}</span><b>{money(contract.value)}</b><time>{contract.renewal}</time><em>{contract.status}</em></div>)}</div>}</section>}
+    })}</div>}{workView === 'calendar' && <div className="calendar-list">{[...work.map(item => ({ id: item.id, date: item.due, label: item.title, company: item.company, kind: 'Tarefa' })), ...projects.map(item => ({ id: item.id, date: item.due, label: item.name, company: item.company, kind: 'Projeto' }))].sort((a,b) => a.date.localeCompare(b.date)).map(item => <div className="calendar-row" key={item.id}><time>{item.date}</time><span><strong>{item.label}</strong><small>{item.kind} · {item.company}</small></span><Clock3 size={15} /></div>)}</div>}{workView === 'contracts' && <div className="contracts-table"><div className="contracts-head"><span>Empresa</span><span>Plano</span><span>Valor</span><span>Renovação</span><span>Status</span></div>{contracts.map(contract => <div className="contracts-row" key={contract.id}><strong>{contract.company}</strong><span>{contract.plan}</span><b>{money(contract.value)}</b><time>{contract.renewal}</time><em>{contract.status}</em></div>)}</div>}</section>}
     {view === 'automations' && <section className="operations-view" role="tabpanel"><div className="operations-toolbar"><div><span className="motion-overline">EVOLUÇÃO DO HUB</span><h3>Automação e transição</h3><p className="helper">Configurações simuladas para visualizar a evolução do sistema sem disparar integrações reais.</p></div></div><div className="automation-grid">{[{id:'onboarding',icon:<Rocket size={18} />,title:'Onboarding guiado',copy:'Cria uma sequência inicial de tarefas após a entrada da empresa.'},{id:'followup',icon:<Clock3 size={18} />,title:'Retornos do CRM',copy:'Sugere próximos contatos quando uma oportunidade fica sem atividade.'},{id:'transition',icon:<ArrowRight size={18} />,title:'Transição CRM → Work',copy:'Converte uma oportunidade ganha em projeto e checklist operacional.'}].map(item => <article className={`automation-card ${automationState[item.id] ? 'is-on' : ''}`} key={item.id}><div className="automation-icon">{item.icon}</div><div><strong>{item.title}</strong><p>{item.copy}</p></div><button type="button" className="secondary-button" aria-pressed={automationState[item.id]} onClick={() => { setAutomationState(current => ({ ...current, [item.id]: !current[item.id] })); setFeedback(`${item.title}: ${automationState[item.id] ? 'desativada' : 'ativada'} (mock).`); }}>{automationState[item.id] ? 'Ativa' : 'Ativar'}</button></article>)}</div><section className="transition-timeline"><header><FileText size={18} /><div><strong>Checklist de migração assistida</strong><small>Importação futura de Kommo/ClickUp com revisão humana</small></div></header>{['Mapear campos e responsáveis','Validar duplicidades e consentimentos','Aprovar lote de importação','Registrar aceite da transição'].map((step, index) => <div key={step} className="transition-step"><span>{index + 1}</span><p>{step}</p><CheckCircle2 size={16} /></div>)}</section></section>}
     {selectedProject && (
       <ProjectDetails
@@ -194,6 +256,7 @@ export function OperationsHub() {
         comments={comments[selectedProject.id] ?? []}
         onClose={() => setSelectedProjectId(null)}
         onMoveTask={moveWork}
+        onCreateTask={addWork}
         onComment={message => setComments(current => ({
           ...current,
           [selectedProject.id]: [...(current[selectedProject.id] ?? []), message],
