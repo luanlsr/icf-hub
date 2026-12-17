@@ -1,5 +1,5 @@
-const CACHE_NAME = 'icf-hub-demo-v6';
-const SHELL_PATHS = ['/', '/design-system'];
+const CACHE_NAME = 'icf-hub-demo-v7';
+const SHELL_PATHS = ['/design-system'];
 const SHELL_ASSETS = [
   ...SHELL_PATHS, ...['iphone-16','iphone-17','iphone-16-plus','airpods-pro'].map(id => '/products/' + id + '.webp'), '/manifest.webmanifest', '/icons/ilimit.svg',
   '/icons/ilimit-180.png', '/icons/ilimit-192.png', '/icons/ilimit-512.png',
@@ -10,7 +10,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(Promise.all(['icf-hub-demo-v1','icf-hub-demo-v2','icf-hub-demo-v3','icf-hub-demo-v4','icf-hub-demo-v5'].map(name=>caches.delete(name))).then(() => self.clients.claim()));
+  event.waitUntil(Promise.all(['icf-hub-demo-v1','icf-hub-demo-v2','icf-hub-demo-v3','icf-hub-demo-v4','icf-hub-demo-v5','icf-hub-demo-v6'].map(name=>caches.delete(name))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {

@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AccessApiError, acceptAccessInvitation, defaultTenantId, getAccountSession, submitAccountRequest, type AccountSession, type AccessApiConfig } from '@/lib/access-api';
 import { AccountCompany } from './hub-account-company';

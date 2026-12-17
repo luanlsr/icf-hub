@@ -1,18 +1,33 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { demoSignIn, type DemoSession } from '@/lib/demo-auth';
 import './hub-account.css';
 
-export function DemoLogin({ onSignIn }: { onSignIn: (session: DemoSession) => void }) {
+export function DemoLogin() {
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const session = demoSignIn(String(form.get('email') ?? ''), String(form.get('password') ?? ''));
-    if (session) onSignIn(session);
-    else setError('E-mail ou senha não conferem com uma conta de demonstração.');
+    setPending(true);
+    setError('');
+    try {
+      const response = await fetch('/api/demo-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
+      });
+      const data = await response.json() as { redirectTo?: string; error?: string };
+      if (response.ok && data.redirectTo) {
+        window.location.assign(data.redirectTo);
+        return;
+      }
+      setError(data.error ?? 'Não foi possível entrar.');
+    } catch {
+      setError('Não foi possível entrar. Verifique a conexão.');
+    }
+    setPending(false);
   };
 
   return <main className="account-page"><div className="account-content">
@@ -24,7 +39,7 @@ export function DemoLogin({ onSignIn }: { onSignIn: (session: DemoSession) => vo
         <label>E-mail<input name="email" type="email" autoComplete="username" required /></label>
         <label>Senha<input name="password" type="password" autoComplete="current-password" required /></label>
         {error && <p className="account-error" role="alert">{error}</p>}
-        <button className="primary-button" type="submit">Entrar</button>
+        <button className="primary-button" type="submit" disabled={pending}>{pending ? 'Entrando…' : 'Entrar'}</button>
       </form>
     </section>
   </div></main>;

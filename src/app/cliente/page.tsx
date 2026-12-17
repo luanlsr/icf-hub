@@ -1,5 +1,9 @@
+import { accountApiConfig } from '@/lib/access-api';
 import { ConnectedWorkspacePage } from '../hub-connected-page';
+import { DemoWorkspacePage } from '../demo-workspace-page';
+
+export const dynamic = 'force-dynamic';
 
 export default function ClientPage() {
-  return <ConnectedWorkspacePage workspace="client" />;
+  return accountApiConfig ? <ConnectedWorkspacePage workspace="client" /> : <DemoWorkspacePage role="user" />;
 }

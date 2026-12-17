@@ -1,23 +1,5 @@
 {
   "version": 1,
-  "accounts": [
-    {
-      "id": "demo-admin",
-      "name": "Admin iLimit (demo)",
-      "email": "admin@icfhub.demo",
-      "password": "Admin@Demo2026",
-      "role": "admin",
-      "area": "management"
-    },
-    {
-      "id": "demo-cliente",
-      "name": "Usuário Horizonte Mobile (demo)",
-      "email": "cliente@icfhub.demo",
-      "password": "Cliente@Demo2026",
-      "role": "user",
-      "area": "client"
-    }
-  ],
   "data": {
     "companies": [
       {
