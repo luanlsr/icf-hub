@@ -2,10 +2,14 @@ namespace IcfHub.Infrastructure;
 
 public static class TenantSecuritySql
 {
-    public static string Load()
+    public static string Load() => ReadResource("IcfHub.TenantIsolation.sql");
+
+    public static string LoadBusinessDomain() => ReadResource("IcfHub.BusinessDomain.sql");
+
+    private static string ReadResource(string name)
     {
-        using var stream = typeof(TenantSecuritySql).Assembly.GetManifestResourceStream("IcfHub.TenantIsolation.sql")
-            ?? throw new InvalidOperationException("Políticas RLS não foram incluídas no assembly.");
+        using var stream = typeof(TenantSecuritySql).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"Políticas RLS não foram incluídas no assembly: {name}.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

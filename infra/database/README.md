@@ -8,7 +8,7 @@ As políticas RLS são aplicadas pela migration `20261214152332_TenantIsolation`
 
 O filtro MVC `TenantRequestFilter` valida identidade, abre a transação e define tenant candidato/usuário com `set_config(..., true)` parametrizado. A seguir valida a associação ativa antes da ação, dentro da mesma transação. Tenant do header não concede autorização. Sucesso confirma alterações/auditoria juntas; erro ou exceção descarta a transação. No bootstrap, `AccessService` gera o UUID da empresa e o repositório define esse contexto antes da gravação. O cadastro de usuário existente é reutilizado.
 
-O SQL `rls/001-tenant-policies.sql` está embutido no assembly da infraestrutura e deve permanecer imutável após a publicação da migration. Ele abrange as nove tabelas atuais, usa `WITH CHECK`/`FORCE ROW LEVEL SECURITY` e restringe a tabela global de identidade ao próprio usuário. Novas mudanças de política exigem nova migration.
+Os arquivos `rls/001-tenant-policies.sql` e `rls/002-business-domain.sql` ficam embutidos no assembly. O primeiro protege as nove tabelas originais de acesso. O segundo força RLS nos schemas do domínio e permite à API consultar apenas a associação interna ativa do usuário e o papel e a organização correspondentes. Novas mudanças de política exigem nova migration. Veja [domínio e ambientes](../../docs/DOMINIO_E_AMBIENTES.md).
 
 ## Contas de banco e execução da API
 

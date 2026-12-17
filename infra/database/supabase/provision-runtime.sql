@@ -35,6 +35,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tenants, users, memberships, business_un
 REVOKE ALL ON audit_entries FROM icfhub_runtime;
 GRANT SELECT, INSERT ON audit_entries TO icfhub_runtime;
 
+GRANT USAGE ON SCHEMA hub_management TO icfhub_runtime;
+GRANT SELECT ON hub_management.organizations, hub_management.staff_roles,
+    hub_management.staff_memberships TO icfhub_runtime;
+
 -- A store de identidade é global à API e não deve ser exposta na Data API.
 -- Aplicar a migration AccountDbContext antes de usar login de produção.
 DO $identity$

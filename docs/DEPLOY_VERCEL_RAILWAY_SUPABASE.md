@@ -12,13 +12,13 @@ O Railway também hospeda Next.js, caso se escolha concentrar frontend/API nele.
 
 ## Estado do produto antes da publicação
 
-Frontend demonstra os fluxos com dados fictícios e pode ser publicado para apresentação. A API possui a base de sessão ASP.NET Core Identity (login de conta confirmada, sessão e logout); cadastro, entrega/confirmação de e-mail, recuperação e UI de login ainda estão pendentes. Em Production o header demo não autentica. Rotas de negócio exigem identidade e associação válida. Hospedar a API não conclui todos os fluxos de autenticação, aceite de convite ou conexão frontend/API.
+O frontend tem um modo demonstrativo com dados fictícios e um modo conectado para conta e acessos. A API ASP.NET Core Identity atende cadastro, confirmação, recuperação, login, sessão e logout. O modo conectado consome essas rotas, permite aceitar convites e consultar a empresa e as filiais autorizadas. A entrega externa de e-mails e a validação da jornada conectada em staging continuam pendentes. Em Production, rotas de negócio exigem identidade e associação válida.
 
 Supabase é usado como PostgreSQL gerenciado. Acesso de negócio continua pela API .NET; não enviar SQL, connection string, senha, chave administrativa ou `service_role` ao navegador. Não foi escolhida uma substituição de ASP.NET Core Identity por Supabase Auth.
 
 ## 1. Preparar o Supabase
 
-Usar um projeto dedicado ao ICF Hub. As migrations atuais criam tabelas em `public`, incluindo `users` (domínio ICF), distintas de `auth.users` do Supabase. Não aplicar em projeto que já possua tabelas com os mesmos nomes sem revisar os conflitos. O script de runtime não modifica os schemas nativos de Auth/Storage.
+Usar um projeto dedicado ao ICF Hub. As migrations mantêm o acesso existente em `public`, a sessão em `identity` e o domínio em `hub_management`, `hub_client` e `hub_catalog`. Manter esses quatro schemas privados fora da Data API. Revisar conflitos de nomes no destino antes da aplicação. O script de runtime preserva os schemas nativos de Auth e Storage. Consulte [domínio e ambientes](DOMINIO_E_AMBIENTES.md).
 
 Obter a conexão no painel **Connect** do projeto real. Para a API persistente Railway, usar conexão direta quando a rede permitir, ou pooler em modo **session** (porta indicada pelo painel, normalmente 5432). A conta no pooler compartilhado tem formato `icfhub_runtime.<PROJECT_REF>`; copiar host e referência do projeto, sem presumir a região. Usar TLS com verificação de certificado (`SSL Mode=VerifyFull`); se necessário, instalar o certificado raiz fornecido pelo Supabase. `Maximum Pool Size=10` é um valor inicial de configuração por instância, a recalibrar pelo limite real do plano. Manter `Max Auto Prepare=0` ao usar pooler.
 
@@ -40,7 +40,7 @@ Para migrations, usar uma conexão administrativa separada, direta ou pooler **s
 
 As ferramentas locais devem estar instaladas/restauradas. A factory exige `ConnectionStrings__IcfHubMigrations`, sem fallback para o banco local. O Docker da API não aplica migrations na inicialização; executá-las uma vez por release, com revisão e backup do destino.
 
-Depois das migrations, executar `infra/database/supabase/provision-runtime.sql` com a conta administrativa. O script é repetível e cria `icfhub_runtime` **NOLOGIN**, sem senha, sem privilégios administrativos ou herança de roles; concede CRUD somente às tabelas de domínio e INSERT/SELECT na auditoria. Revoga acesso direto dessas tabelas via roles `anon`, `authenticated`, `service_role` e PUBLIC quando existentes. Mantém `FORCE RLS` da migration. Novas tabelas precisam de grants e políticas próprios em nova migration.
+Depois das migrations, executar `infra/database/supabase/provision-runtime.sql` com a conta administrativa. O script é repetível e cria `icfhub_runtime` **NOLOGIN**, sem senha e sem privilégios administrativos. Concede CRUD às tabelas de acesso originais, INSERT/SELECT à auditoria e SELECT às tabelas de vínculo interno necessárias para abrir o Management. As demais tabelas de negócio exigem políticas e grants junto com a implementação dos módulos. As migrations e o provisionamento removem os grants diretos das roles da Data API nas tabelas do ICF Hub.
 
 Depois de `InitialIdentity`, o mesmo script concede acesso às sete tabelas de Identity e suas sequências no schema privado `identity`. Esse store global guarda credenciais; não adicioná-lo aos schemas expostos pela Data API Supabase. `public.users` continua sendo o perfil de domínio com RLS, distinto de `identity.AspNetUsers` e `auth.users`.
 
@@ -68,7 +68,7 @@ Cookies `Secure` e CSRF exigem HTTPS reconhecido pela API. Antes de disponibiliz
 
 Importar o repositório, escolher Next.js, raiz do projeto e Node.js 22.x. `vercel.json` define `npm ci`/`npm run build` e impede cache persistente do arquivo `/sw.js`. Preservar o lockfile npm. Não definir `output: export` nem adicionar rewrites de SPA, pois o projeto usa App Router e pode evoluir com rotas server-side.
 
-O modo atual é demonstrativo. `.env.example` contém somente `NEXT_PUBLIC_DATA_MODE=mock`; nenhuma credencial Supabase é necessária para publicar essa interface. A variável é documentação do modo vigente, não uma conexão de dados implementada. Não definir variáveis `NEXT_PUBLIC_` com senha/chaves administrativas. As telas ainda não consomem a API e não foi adicionado um backend fictício no Next.js.
+O modo padrão é demonstrativo. Para testar a jornada de acesso conectada, configure as variáveis descritas em [Identidade e sessão web](AUTH_SESSION.md#interface-conectada). Use HTTPS e valide a origem do frontend no CORS da API. Para as políticas SameSite da sessão e do antiforgery, use origens no mesmo site ou um proxy de mesma origem. Mantenha senhas e chaves administrativas no ambiente da API.
 
 ## Verificação local e sequência
 

@@ -14,9 +14,41 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<InvitationUnitScope> InvitationUnitScopes => Set<InvitationUnitScope>();
     public DbSet<SupportAccessGrant> SupportAccessGrants => Set<SupportAccessGrant>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+    public DbSet<ManagementOrganization> ManagementOrganizations => Set<ManagementOrganization>();
+    public DbSet<StaffRole> StaffRoles => Set<StaffRole>();
+    public DbSet<StaffMembership> StaffMemberships => Set<StaffMembership>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<ManagementOrganization>(entity =>
+        {
+            entity.ToTable("organizations", "hub_management");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Slug).HasMaxLength(80);
+            entity.Property(item => item.Name).HasMaxLength(160);
+            entity.HasIndex(item => item.Slug).IsUnique();
+        });
+        modelBuilder.Entity<StaffRole>(entity =>
+        {
+            entity.ToTable("staff_roles", "hub_management");
+            entity.HasKey(item => new { item.OrganizationId, item.Id });
+            entity.Property(item => item.Code).HasMaxLength(80);
+            entity.Property(item => item.Name).HasMaxLength(120);
+            entity.HasIndex(item => new { item.OrganizationId, item.Code }).IsUnique();
+            entity.HasOne<ManagementOrganization>().WithMany()
+                .HasForeignKey(item => item.OrganizationId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<StaffMembership>(entity =>
+        {
+            entity.ToTable("staff_memberships", "hub_management");
+            entity.HasKey(item => new { item.OrganizationId, item.UserId });
+            entity.Property(item => item.Status).HasConversion<string>().HasMaxLength(32);
+            entity.HasIndex(item => item.UserId);
+            entity.HasOne<StaffRole>().WithMany()
+                .HasForeignKey(item => new { item.OrganizationId, item.RoleId }).OnDelete(DeleteBehavior.Restrict);
+        });
+        BusinessDomainMapping.Configure(modelBuilder);
+
         modelBuilder.Entity<Tenant>(entity =>
         {
             entity.ToTable("tenants");

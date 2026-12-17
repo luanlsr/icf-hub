@@ -65,6 +65,9 @@ public sealed class PostgresFixture : IAsyncLifetime
               membership_units, access_invitations, invitation_unit_scopes, support_access_grants TO icfhub_test_runtime;
             GRANT SELECT, INSERT ON audit_entries TO icfhub_test_runtime;
             GRANT USAGE ON SCHEMA identity TO icfhub_test_runtime;
+            GRANT USAGE ON SCHEMA hub_management TO icfhub_test_runtime;
+            GRANT SELECT ON hub_management.organizations, hub_management.staff_roles,
+              hub_management.staff_memberships TO icfhub_test_runtime;
             GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identity TO icfhub_test_runtime;
             GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA identity TO icfhub_test_runtime;
             """);
@@ -123,9 +126,40 @@ public sealed class PostgresIsolationTests(PostgresFixture fixture)
               AND has_table_privilege('icfhub_runtime', 'audit_entries', 'INSERT')
               AND NOT has_table_privilege('icfhub_runtime', 'audit_entries', 'DELETE')
               AND NOT has_table_privilege('icfhub_runtime', 'audit_entries', 'UPDATE')
+              AND has_table_privilege('icfhub_runtime', 'hub_management.staff_memberships', 'SELECT')
+              AND NOT has_table_privilege('icfhub_runtime', 'hub_management.staff_memberships', 'INSERT')
+              AND NOT has_table_privilege('icfhub_runtime', 'hub_management.opportunities', 'SELECT')
+              AND NOT has_schema_privilege('icfhub_runtime', 'hub_client', 'USAGE')
               AND NOT has_table_privilege('icfhub_runtime', 'tenants', 'TRUNCATE');
             """;
         Assert.Equal(1L, await command.ExecuteScalarAsync());
+    }
+
+    [PostgresFact]
+    public async Task Business_tables_force_rls_and_client_references_keep_the_tenant()
+    {
+        await using var db = fixture.Admin();
+        var tables = await db.Database.SqlQueryRaw<long>("""
+            SELECT count(*) AS "Value" FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname IN ('hub_client', 'hub_management', 'hub_catalog') AND c.relkind = 'r'
+            """).SingleAsync();
+        var unsecured = await db.Database.SqlQueryRaw<long>("""
+            SELECT count(*) AS "Value" FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname IN ('hub_client', 'hub_management', 'hub_catalog') AND c.relkind = 'r'
+              AND NOT (c.relrowsecurity AND c.relforcerowsecurity)
+            """).SingleAsync();
+        Assert.True(tables > 0);
+        Assert.Equal(0L, unsecured);
+
+        db.Set<Goal>().Add(new Goal
+        {
+            TenantId = fixture.TenantA, UnitId = fixture.UnitB, Title = "Meta fictícia",
+            Status = "Teste", PeriodStart = new DateOnly(2026, 1, 1)
+        });
+        var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, Assert.IsType<PostgresException>(error.InnerException).SqlState);
     }
 
     [PostgresFact]

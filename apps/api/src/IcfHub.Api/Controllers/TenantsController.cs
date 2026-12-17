@@ -1,4 +1,5 @@
 using IcfHub.Application;
+using IcfHub.Domain;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IcfHub.Api.Controllers;
@@ -24,14 +25,16 @@ public sealed class TenantsController(AccessService access, AuditService audit, 
     }
 
     [HttpGet("{tenantId:guid}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<ActionResult<TenantResponse>> Get(Guid tenantId, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAuthenticated) return Unauthorized();
         try
         {
-            await access.RequireMembershipAsync(tenantId, currentUser.UserId, cancellationToken);
+            var membership = await access.RequireMembershipAsync(tenantId, currentUser.UserId, cancellationToken);
             var tenant = await access.GetTenantAsync(tenantId, cancellationToken);
-            return tenant is null ? NotFound() : new TenantResponse(tenant.Id, tenant.Name, tenant.Sector);
+            return tenant is null ? NotFound() : new TenantResponse(tenant.Id, tenant.Name, tenant.Sector,
+                membership.Role.ToString(), AccessPolicy.CanManageTenant(membership));
         }
         catch (UnauthorizedAccessException) { return StatusCode(StatusCodes.Status403Forbidden); }
     }
@@ -42,4 +45,4 @@ public sealed class TenantsController(AccessService access, AuditService audit, 
 
 public sealed record CreateTenantRequest(string Name, string Sector, string Email);
 public sealed record CreateTenantResponse(Guid Id, string Name, string Sector);
-public sealed record TenantResponse(Guid Id, string Name, string Sector);
+public sealed record TenantResponse(Guid Id, string Name, string Sector, string Role, bool CanManageAccess);
