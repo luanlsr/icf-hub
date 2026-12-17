@@ -1,3 +1,4 @@
+import { demoData } from '@/lib/demo-store';
 import { useState, type FormEvent } from 'react';
 import { dimensions, formatActionDate, type PlanAction } from '@/lib/mock';
 import { CommentThread, type ConsultativeComment } from './hub-comments';
@@ -22,18 +23,7 @@ export type GoalDraft = {
 export type Goal = GoalDraft & { id: string; readings: { value: number; date: string; author?:string; at?:string }[]; history?: ExecutionEvent[] };
 export type GoalSource = { dimension: string; title: string; origin?:ExecutionOrigin; scope?:string; period?:string };
 
-export const exampleGoals: Goal[] = [{
-  id: 'demo-sales',
-  title: 'Acompanhar oportunidades comerciais',
-  dimension: 'Comercial',
-  scope: 'Todas as unidades',
-  period: '2026-12',
-  unit: 'oportunidades',
-  direction: 'minimum',
-  target: 40,
-  priority: 'Organizar indicadores de vendas',
-  readings: [{ value: 28, date: '2026-12-10' }],
-}];
+export const exampleGoals = demoData.goals as Goal[];
 
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6 });
 

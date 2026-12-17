@@ -1,4 +1,8 @@
 export type AccessApiConfig = { baseUrl: string; tenantId: string };
+type ApiConnection = Pick<AccessApiConfig, 'baseUrl'>;
+export type AccountSession = { id: string; email: string; emailConfirmed: boolean };
+export type AccessTenant = { id: string; name: string; sector: string; role: string; canManageAccess: boolean };
+export type ManagementWorkspace = { organizationId: string; organizationName: string; roleCode: string; roleName: string };
 
 export type AccessInvitationDto = {
   id: string;
@@ -24,23 +28,25 @@ const roleToApi: Record<string, string> = {
   Visualizador: 'Viewer',
 };
 
-function configFromEnv(): AccessApiConfig | null {
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/$/, '');
-  const tenantId = process.env.NEXT_PUBLIC_ICF_TENANT_ID?.trim();
-  return baseUrl && tenantId ? { baseUrl, tenantId } : null;
+export const defaultTenantId = process.env.NEXT_PUBLIC_ICF_TENANT_ID?.trim() || null;
+const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, '');
+export const accountApiConfig = baseUrl && process.env.NEXT_PUBLIC_DATA_MODE === 'api' ? { baseUrl } : null;
+
+export class AccessApiError extends Error {
+  constructor(readonly status: number) {
+    super(`A API recusou a operação (${status}).`);
+  }
 }
 
-export const accessApiConfig = configFromEnv();
-
-async function csrf(config: AccessApiConfig) {
+async function csrf(config: ApiConnection) {
   const response = await fetch(`${config.baseUrl}/api/v1/auth/csrf`, { credentials: 'include', cache: 'no-store' });
-  if (!response.ok) throw new Error('Não foi possível obter a proteção CSRF.');
+  if (!response.ok) throw new AccessApiError(response.status);
   const data = await response.json() as { token?: string };
   if (!data.token) throw new Error('A API não retornou um token CSRF.');
   return data.token;
 }
 
-async function request<T>(config: AccessApiConfig, path: string, init: RequestInit = {}) {
+async function request<T>(config: ApiConnection, path: string, init: RequestInit = {}) {
   const method = (init.method ?? 'GET').toUpperCase();
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
@@ -49,9 +55,43 @@ async function request<T>(config: AccessApiConfig, path: string, init: RequestIn
     headers.set('X-CSRF-TOKEN', await csrf(config));
   }
   const response = await fetch(`${config.baseUrl}${path}`, { ...init, headers, credentials: 'include', cache: 'no-store' });
-  if (!response.ok) throw new Error(`A API recusou a operação (${response.status}).`);
+  if (!response.ok) throw new AccessApiError(response.status);
   if (response.status === 204) return undefined as T;
   return await response.json() as T;
+}
+
+export async function getAccountSession(config: ApiConnection) {
+  try {
+    return await request<AccountSession>(config, '/api/v1/auth/session');
+  } catch (error) {
+    if (error instanceof AccessApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+type AuthInput = {
+  login: { email: string; password: string };
+  register: { email: string; password: string };
+  'forgot-password': { email: string };
+  'confirm-email': { userId: string; token: string };
+  'reset-password': { userId: string; token: string; password: string };
+  logout: Record<string, never>;
+};
+
+export function submitAccountRequest<Action extends keyof AuthInput>(config: ApiConnection, action: Action, input: AuthInput[Action]) {
+  return request<unknown>(config, `/api/v1/auth/${action}`, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function getAccessTenant(config: AccessApiConfig) {
+  return request<AccessTenant>(config, `/api/v1/tenants/${config.tenantId}`);
+}
+
+export function getManagementWorkspace(config: ApiConnection) {
+  return request<ManagementWorkspace>(config, '/api/v1/management/workspace');
+}
+
+export function acceptAccessInvitation(config: AccessApiConfig, invitationId: string) {
+  return request<void>(config, `/api/v1/tenants/${config.tenantId}/access/invitations/${invitationId}/accept`, { method: 'POST', body: '{}' });
 }
 
 export function listAccessInvitations(config: AccessApiConfig) {

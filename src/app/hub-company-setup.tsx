@@ -1,3 +1,4 @@
+import { demoData } from '@/lib/demo-store';
 import { useId, useState, type FormEvent } from 'react';
 import type { Company } from '@/lib/mock';
 
@@ -9,14 +10,8 @@ export type BusinessUnit = {
   revenue?: number[];
 };
 export type CompanyDetails = { objective: string; employees: number; products: number };
-export const initialCompanyDetails: CompanyDetails = {
-  objective: 'Melhorar previsibilidade comercial', employees: 12, products: 24,
-};
-export const initialBusinessUnits: BusinessUnit[] = [
-  { id: 'headquarters', name: 'Matriz', location: 'Cuiabá · MT', owner: 'Luana Martins', revenue: [78,89,86,96,104,112] },
-  { id: 'center', name: 'Loja Centro', location: 'Várzea Grande · MT', owner: 'Equipe comercial', revenue: [31,32,38,37,44,50] },
-  { id: 'north', name: 'Loja Norte', location: 'Cuiabá · MT', owner: 'Equipe operação', revenue: [22,27,25,33,32,40] },
-];
+export const initialCompanyDetails: CompanyDetails = demoData.companyDetails;
+export const initialBusinessUnits: BusinessUnit[] = demoData.businessUnits;
 
 export function CompanySetup({ company, details, units, onSave, onSaveUnit }: {
   company: Company;
@@ -43,7 +38,7 @@ export function CompanySetup({ company, details, units, onSave, onSaveUnit }: {
       return;
     }
     onSave(name,sector,{objective,employees,products});
-    setFeedback('Dados da empresa atualizados nesta sessão.');
+    setFeedback('Dados da empresa atualizados.');
   }
   return <div className="hub-dashboard company-setup">
     <section className="insight-panel">
@@ -109,7 +104,7 @@ function UnitForm({ unit, units, onSave }: {
     }
     onSave({...unit,id:unit?.id??crypto.randomUUID(),name,location,owner});
     setNameError(false);
-    setFeedback('Unidade salva nesta sessão.');
+    setFeedback('Unidade atualizada na demonstração.');
   }
   return <form className="data-form goal-form" aria-label={unit?`Editar unidade ${unit.name}`:'Cadastrar filial'} onSubmit={save}>
     <p className="helper">Todos os campos são obrigatórios.</p>

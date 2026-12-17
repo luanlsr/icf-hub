@@ -1,3 +1,5 @@
+import { useDemoState } from './use-demo-state';
+import { readDemoState, writeDemoChanges } from '@/lib/demo-store';
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { ArrowRight, Bot, CheckCircle2, CircleDot, Clock3, FileText, ListChecks, Plus, Rocket, Search, UsersRound } from 'lucide-react';
 
@@ -10,26 +12,6 @@ type Contract = { id: string; company: string; plan: string; value: number; rene
 
 const leadStages: LeadStage[] = ['Novo', 'Qualificado', 'Proposta', 'Negociação', 'Ganho', 'Perdido'];
 const workStatuses: WorkStatus[] = ['Backlog', 'Em andamento', 'Em revisão', 'Concluído'];
-const initialLeads: Lead[] = [
-  { id: 'lead-1', name: 'Mariana Costa', company: 'Horizonte Mobile', value: 24900, source: 'Indicação', owner: 'Ana Lima', stage: 'Qualificado', next: '2026-12-17' },
-  { id: 'lead-2', name: 'Rafael Souza', company: 'Norte Tech', value: 12800, source: 'Instagram', owner: 'Bruno Alves', stage: 'Proposta', next: '2026-12-16' },
-  { id: 'lead-3', name: 'Camila Prado', company: 'Vértice Saúde', value: 32500, source: 'Evento', owner: 'Ana Lima', stage: 'Negociação', next: '2026-12-18' },
-  { id: 'lead-4', name: 'Diego Martins', company: 'Casa Campo', value: 8900, source: 'Site', owner: 'Bruno Alves', stage: 'Novo', next: '2026-12-19' },
-];
-const initialWork: WorkItem[] = [
-  { id: 'work-1', title: 'Revisar diagnóstico comercial', company: 'Horizonte Mobile', owner: 'Ana Lima', priority: 'Alta', status: 'Em andamento', due: '2026-12-17', dimension: 'Comercial', projectId: 'project-1' },
-  { id: 'work-2', title: 'Montar plano de indicadores', company: 'Norte Tech', owner: 'Bruno Alves', priority: 'Média', status: 'Backlog', due: '2026-12-20', dimension: 'Dados', projectId: 'project-2' },
-  { id: 'work-3', title: 'Validar evidências da operação', company: 'Vértice Saúde', owner: 'Ana Lima', priority: 'Baixa', status: 'Em revisão', due: '2026-12-16', dimension: 'Operação', projectId: 'project-3' },
-];
-const initialProjects: Project[] = [
-  { id: 'project-1', name: 'Ciclo de excelência comercial', company: 'Horizonte Mobile', owner: 'Ana Lima', due: '2027-01-20', status: 'Ativo' },
-  { id: 'project-2', name: 'Estruturação de indicadores', company: 'Norte Tech', owner: 'Bruno Alves', due: '2027-02-04', status: 'Planejamento' },
-  { id: 'project-3', name: 'Plano de melhoria operacional', company: 'Vértice Saúde', owner: 'Ana Lima', due: '2026-12-22', status: 'Em revisão' },
-];
-const initialContracts: Contract[] = [
-  { id: 'contract-1', company: 'Horizonte Mobile', plan: 'Ciclo ICF completo', value: 2490, renewal: '2027-01-15', status: 'Ativo' },
-  { id: 'contract-2', company: 'Norte Tech', plan: 'Diagnóstico + acompanhamento', value: 1490, renewal: '2026-12-28', status: 'A vencer' },
-];
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 function ConversionBridge() {
@@ -152,12 +134,12 @@ function ProjectDetails({
         </fieldset>
         <WorkTaskForm project={project} onCreate={onCreateTask} />
         <form className="detail-comment" onSubmit={saveComment}>
-          <label htmlFor="operation-project-comment">Comentário da sessão</label>
+          <label htmlFor="operation-project-comment">Comentário</label>
           <textarea id="operation-project-comment" rows={3} maxLength={500} value={draft} onChange={event => setDraft(event.target.value)} />
           <button type="submit" className="primary-button" disabled={!draft.trim()}>Adicionar comentário</button>
         </form>
         <div className="detail-history" aria-live="polite">
-          <strong>Comentários desta sessão</strong>
+          <strong>Comentários do projeto</strong>
           {comments.length === 0 && <small>Nenhum comentário registrado.</small>}
           {comments.map((message, index) => <p key={index}>{message}</p>)}
         </div>
@@ -168,18 +150,18 @@ function ProjectDetails({
 
 export function OperationsHub() {
   const [view, setView] = useState<'crm' | 'work' | 'automations'>('crm');
-  const [leads, setLeads] = useState(initialLeads);
-  const [work, setWork] = useState(initialWork);
-  const [projects, setProjects] = useState(initialProjects);
+  const [leads, setLeads] = useDemoState<Lead[]>('leads');
+  const [work, setWork] = useDemoState<WorkItem[]>('work');
+  const [projects] = useDemoState<Project[]>('projects');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [comments, setComments] = useState<Record<string, string[]>>({});
+  const [comments, setComments] = useDemoState<Record<string, string[]>>('projectComments');
   const selectedProject = projects.find(project => project.id === selectedProjectId);
-  const [contracts, setContracts] = useState(initialContracts);
+  const [contracts] = useDemoState<Contract[]>('contracts');
   const [workView, setWorkView] = useState<'tasks' | 'projects' | 'calendar' | 'contracts'>('tasks');
   const [query, setQuery] = useState('');
   const [feedback, setFeedback] = useState('');
   const [draggedLead, setDraggedLead] = useState<string | null>(null);
-  const [automationState, setAutomationState] = useState<Record<string, boolean>>({ onboarding: true, followup: false, transition: false });
+  const [automationState, setAutomationState] = useDemoState<Record<string, boolean>>('automations');
   const filteredLeads = leads.filter(lead => `${lead.name} ${lead.company} ${lead.source}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')));
 
   function moveLead(id: string, stage: LeadStage) {
@@ -188,14 +170,19 @@ export function OperationsHub() {
   }
   function convertLeadToWork(lead: Lead) {
     const projectId = `project-${lead.id}`;
-    if (projects.some(project => project.id === projectId)) {
+    const savedProjects = readDemoState<Project[]>('projects');
+    if (savedProjects.some(project => project.id === projectId)) {
       setView('work');
       setWorkView('projects');
       setFeedback(`${lead.company} já possui um projeto criado neste mock.`);
       return;
     }
-    setProjects(current => [{ id: projectId, name: `Ciclo de evolução · ${lead.company}`, company: lead.company, owner: lead.owner, due: lead.next, status: 'Planejamento' }, ...current]);
-    setWork(current => [{ id: `work-${lead.id}`, title: 'Definir primeiro ciclo de melhoria', company: lead.company, owner: lead.owner, priority: 'Alta', status: 'Backlog', due: lead.next, dimension: 'Gestão', projectId }, ...current]);
+    const project: Project = { id: projectId, name: `Ciclo de evolução · ${lead.company}`, company: lead.company, owner: lead.owner, due: lead.next, status: 'Planejamento' };
+    const task: WorkItem = { id: `work-${lead.id}`, title: 'Definir primeiro ciclo de melhoria', company: lead.company, owner: lead.owner, priority: 'Alta', status: 'Backlog', due: lead.next, dimension: 'Gestão', projectId };
+    writeDemoChanges({
+      projects: [project, ...savedProjects],
+      work: [task, ...readDemoState<WorkItem[]>('work')],
+    });
     setView('work');
     setWorkView('projects');
     setFeedback(`Projeto e checklist criados para ${lead.company} (mock).`);

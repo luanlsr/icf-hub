@@ -1,8 +1,10 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {Bell, UsersRound, WandSparkles} from 'lucide-react';
-import {MotionSystem,MotionControl} from './hub-motion';
-import {companies as exampleCompanies,dimensions,actions as exampleActions,type ActionDraft,type PlanAction,type Company} from '@/lib/mock';
+import {Bell, LogOut, UsersRound} from 'lucide-react';
+import {MotionSystem} from './hub-motion';
+import {DemoLogin} from './hub-demo-login';
+import {demoSignOut,readDemoSession,type DemoSession} from '@/lib/demo-auth';
+import {dimensions,type ActionDraft,type PlanAction,type Company} from '@/lib/mock';
 import {ClientDashboard, ManagementDashboard} from './hub-dashboard';
 import {areaNames, HubNavigation, hubPages, type Area, type Navigate, type Tab} from './hub-navigation';
 import './hub-shell.css';
@@ -21,7 +23,7 @@ import {Onboarding} from './hub-onboarding';
 import {governanceDataset,operationalAudit} from '@/lib/governance-data';
 import type {AiContext,AiDiagnosticNote,AiOrigin,AiPayload,AiResource} from '@/lib/ai-preview';
 import {HubEntrance} from './hub-entrance';
-import {exampleGoals, GoalsView, type Goal, type GoalDraft, type GoalSource} from './hub-goals';
+import {GoalsView, type Goal, type GoalDraft, type GoalSource} from './hub-goals';
 import {ActionPlanView,type ActionSource} from './hub-action-plan';
 import {dimensionLinks} from './hub-dimension-links';
 import {DimensionView} from './hub-dimensions';
@@ -43,9 +45,12 @@ import {ConsultantOperations} from './hub-consultants';
 import {portfolioFacts,emptyPortfolioFilters,type PortfolioFilters,type AssignmentEvent,type ConsultantCapacity} from '@/lib/portfolio';
 import type {CommentTarget,ConsultativeComment} from './hub-comments';
 import type {ActionChanges,GoalChanges} from './hub-item-editors';
-import {CompanySetup,initialBusinessUnits,initialCompanyDetails,type BusinessUnit,type CompanyDetails} from './hub-company-setup';
+import {CompanySetup,type BusinessUnit,type CompanyDetails} from './hub-company-setup';
 import {AccessWorkspace,type AccessInvite,type AccessMember,type SupportGrant} from './hub-access';
-import {accessApiConfig,changeAccessMemberStatus,createAccessInvitation,createSupportGrant,listAccessInvitations,listAccessMembers,listAccessUnits,listSupportGrants,revokeAccessInvitation,revokeSupportGrant,type AccessInvitationDto,type AccessMemberDto,type SupportGrantDto} from '@/lib/access-api';
+import {accountApiConfig} from '@/lib/access-api';
+import {HubAccount} from './hub-account';
+import {useDemoState, useDemoStorageWarning} from './use-demo-state';
+import {demoData, readDemoState, writeDemoState} from '@/lib/demo-store';
 import {Questionnaire,diagnosticQuestionnaireVersion} from './hub-questionnaire';
 import type {DiagnosticEvidence,EvidenceDraft} from './hub-diagnostic-evidence';
 import {DiagnosticHistory,type DiagnosticSnapshot} from './hub-diagnostic-history';
@@ -62,76 +67,58 @@ const onboardingSteps = [
  {title:'Estrutura do negócio',description:'Organize produtos, equipe e filiais.',hint:'Você poderá completar depois'},
  {title:'Pronto para o diagnóstico',description:'Revise o que será analisado no próximo passo.',hint:'As sete dimensões ICF ficam separadas'},
 ];
-const diagnosticQuestions = [
- {dimension:'Posicionamento',prompt:'Sua empresa tem clareza sobre o público que atende e o valor que entrega?',options:['Ainda estamos definindo','Temos uma direção inicial','Sim, isso está documentado']},
- {dimension:'Marketing',prompt:'Como sua empresa acompanha a origem das oportunidades comerciais?',options:['Ainda não acompanhamos','Acompanhamos parcialmente','Temos rotina e indicadores']},
- {dimension:'Operação',prompt:'Os principais processos da operação estão visíveis para a equipe?',options:['Dependem muito de pessoas-chave','Alguns estão documentados','Estão documentados e revisados']},
- {dimension:'Tráfego',prompt:'Como sua empresa acompanha os resultados dos canais de aquisição?',options:['Ainda não acompanhamos','Revisamos alguns canais','Registramos resultados por canal e período']},
- {dimension:'Comercial',prompt:'Como a empresa acompanha as oportunidades comerciais?',options:['Ainda não temos uma rotina','Acompanhamos parte das oportunidades','Registramos etapas e responsáveis']},
- {dimension:'Dados',prompt:'Os indicadores têm origem e período identificados?',options:['Ainda precisamos organizar','Alguns possuem essa informação','Mantemos origem e período nos registros']},
- {dimension:'Inteligência',prompt:'Como a empresa transforma análises em decisões acompanháveis?',options:['As decisões ficam dispersas','Registramos algumas decisões','Acompanhamos decisões e próximos passos']},
-];
-const apiRoleToUi: Record<string, AccessInvite['role']> = {Administrator:'Administrador',Manager:'Gestor',Analyst:'Analista',Viewer:'Visualizador'};
-function mapApiInvitation(item: AccessInvitationDto): AccessInvite {
- const status = item.revokedAt ? 'Revogado' : item.acceptedAt ? 'Aceito' : new Date(item.expiresAt).getTime() <= Date.now() ? 'Expirado' : 'Pendente';
- return {id:item.id,email:item.email,role:apiRoleToUi[item.role] ?? 'Visualizador',unitIds:item.unitIds,expiresAt:item.expiresAt.slice(0,10),status,revocationReason:item.revocationReason ?? undefined};
+const diagnosticQuestions = demoData.diagnosticQuestions;
+export default function Home() {
+ return accountApiConfig ? <HubAccount config={accountApiConfig} /> : <DemoBootstrap />;
 }
-const apiStatusToUi: Record<string, AccessMember['status']> = {Active:'Ativa',Suspended:'Suspensa',Revoked:'Revogada'};
-const apiMemberRoleToUi: Record<string, AccessMember['role']> = {Owner:'Administrador',Administrator:'Administrador',Manager:'Gestor',Analyst:'Analista',Viewer:'Visualizador',Support:'Visualizador'};
-function mapApiMember(item: AccessMemberDto): AccessMember {
- return {id:item.id,name:item.name,email:item.email,role:apiMemberRoleToUi[item.role] ?? 'Visualizador',unitIds:item.unitIds,status:apiStatusToUi[item.status] ?? 'Suspensa'};
+
+function DemoBootstrap() {
+ const [ready, setReady] = useState(false);
+ const [session, setSession] = useState<DemoSession | null>(null);
+ useEffect(() => { setSession(readDemoSession()); setReady(true); }, []);
+ if (!ready) return <p className="demo-loading" role="status">Carregando demonstração…</p>;
+ if (!session) return <DemoLogin onSignIn={setSession} />;
+ return <HubDemo key={session.id} session={session} onSignOut={() => { demoSignOut(); setSession(null); }} />;
 }
-function mapApiGrant(item: SupportGrantDto): SupportGrant {
- const status = item.active ? 'Ativo' : new Date(item.expiresAt).getTime() <= Date.now() ? 'Expirado' : 'Revogado';
- return {id:item.id,reason:item.reason,scope:item.scope,expiresAt:item.expiresAt.slice(0,10),status};
-}
-export default function Home(){
- const [area,setArea]=useState<Area>('management'); const [tab,setTab]=useState<Tab>('overview'); const [onboardingStep,setOnboardingStep]=useState(0); const [questionIndex,setQuestionIndex]=useState(0); const [answers,setAnswers]=useState<Record<number,string>>({});
- const [actions,setActions]=useState<PlanAction[]>(exampleActions);
+
+function HubDemo({session,onSignOut}:{session:DemoSession;onSignOut:()=>void}){
+ const storageWarning = useDemoStorageWarning();
+ const [area,setArea]=useState<Area>(session.area); const [tab,setTab]=useState<Tab>('overview'); const [onboardingStep,setOnboardingStep]=useDemoState<number>('onboardingStep'); const [questionIndex,setQuestionIndex]=useDemoState<number>('questionIndex'); const [answers,setAnswers]=useDemoState<Record<number,string>>('answers');
+ const [actions,setActions]=useDemoState<PlanAction[]>('actions');
  const [actionSource,setActionSource]=useState<ActionSource | null>(null);
- const [goals, setGoals] = useState<Goal[]>(exampleGoals);
+ const [goals, setGoals] = useDemoState<Goal[]>('goals');
  const [goalSource, setGoalSource] = useState<GoalSource | null>(null);
  const [hasNavigated, setHasNavigated] = useState(false);
  const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
  const [setupFromOnboarding,setSetupFromOnboarding]=useState(false);
- const [notifications,setNotifications] = useState<HubNotification[]>([]);
+ const [notifications,setNotifications] = useDemoState<HubNotification[]>('notifications');
  const delivery = useNotificationDelivery(notifications,setNotifications);
  const notify = delivery.send;
- useEffect(()=>{
-   if(!accessApiConfig) return;
-   let cancelled=false;
-   Promise.all([listAccessInvitations(accessApiConfig),listAccessMembers(accessApiConfig),listAccessUnits(accessApiConfig),listSupportGrants(accessApiConfig)]).then(([invitations,members,units,grants])=>{if(!cancelled){setAccessInvites(invitations.map(mapApiInvitation));setAccessMembers(members.map(mapApiMember));setBusinessUnits(units);setSupportGrants(grants.map(mapApiGrant));}}).catch(()=>{if(!cancelled) notify({title:'API de acessos indisponível',detail:'A demonstração local continua ativa até a sessão ser configurada.',page:'setup'});});
-   return ()=>{cancelled=true;};
- },[]);
- const [warningDays,setWarningDays] = useState(0);
+ const [warningDays,setWarningDays] = useDemoState<number>('warningDays');
  const today = useBusinessDate();
- const deadlineNotices = useRef(new Set<string>());
  const [focusTarget,setFocusTarget] = useState<NotificationTarget | null>(null);
- const [supportRequests,setSupportRequests] = useState<SupportRequest[]>([]);
+ const [supportRequests,setSupportRequests] = useDemoState<SupportRequest[]>('supportRequests');
  const [supportSource,setSupportSource] = useState<SupportDraft | null>(null);
- const [companies,setCompanies] = useState<Company[]>(exampleCompanies);
+ const [companies,setCompanies] = useDemoState<Company[]>('companies');
  const [crmCompany,setCrmCompany] = useState('');
  const crm = useCrmSession(companies,setCompanies);
  const consultants = crm.roster;
- const [assignments,setAssignments] = useState<AssignmentEvent[]>([]);
- const [capacities,setCapacities] = useState<Record<string,ConsultantCapacity>>({});
+ const [assignments,setAssignments] = useDemoState<AssignmentEvent[]>('assignments');
+ const [capacities,setCapacities] = useDemoState<Record<string,ConsultantCapacity>>('capacities');
  const [portfolioFilters,setPortfolioFilters] = useState<PortfolioFilters>(emptyPortfolioFilters);
  const [supportCompanyFilter,setSupportCompanyFilter] = useState('');
  const [historyCompanyId,setHistoryCompanyId] = useState<string|null>(null);
  const dataWorkspace = useDataWorkspace(companies[0].id);
- const [diagnosticEvidence,setDiagnosticEvidence] = useState<Record<number,DiagnosticEvidence[]>>({});
- const [diagnosticSnapshots,setDiagnosticSnapshots] = useState<DiagnosticSnapshot[]>([]);
+ const [diagnosticEvidence,setDiagnosticEvidence] = useDemoState<Record<number,DiagnosticEvidence[]>>('diagnosticEvidence');
+ const [diagnosticSnapshots,setDiagnosticSnapshots] = useDemoState<DiagnosticSnapshot[]>('diagnosticSnapshots');
  const [reportSnapshotId,setReportSnapshotId] = useState<string | null>(null);
- const [businessUnits,setBusinessUnits] = useState<BusinessUnit[]>(initialBusinessUnits);
- const [companyDetails,setCompanyDetails] = useState<CompanyDetails>(initialCompanyDetails);
- const [accessMembers,setAccessMembers] = useState<AccessMember[]>([
-   {id:'member-owner',name:'Luana Martins',email:'luana@horizontemobile.demo',role:'Administrador',unitIds:['headquarters','center','north'],status:'Ativa'},
-   {id:'member-consultant',name:'Consultor A',email:'consultor.a@ilimit.demo',role:'Visualizador',unitIds:['headquarters'],status:'Ativa'},
- ]);
- const [accessInvites,setAccessInvites] = useState<AccessInvite[]>([]);
- const [supportGrants,setSupportGrants] = useState<SupportGrant[]>([]);
- const [comments,setComments] = useState<ConsultativeComment[]>([]);
- const [aiNotes,setAiNotes] = useState<AiDiagnosticNote[]>([]);
+ const [businessUnits,setBusinessUnits] = useDemoState<BusinessUnit[]>('businessUnits');
+ const [companyDetails,setCompanyDetails] = useDemoState<CompanyDetails>('companyDetails');
+ const [accessMembers,setAccessMembers] = useDemoState<AccessMember[]>('accessMembers');
+ const [accessInvites,setAccessInvites] = useDemoState<AccessInvite[]>('accessInvites');
+ const [supportGrants,setSupportGrants] = useDemoState<SupportGrant[]>('supportGrants');
+ const [comments,setComments] = useDemoState<ConsultativeComment[]>('comments');
+ const [aiNotes,setAiNotes] = useDemoState<AiDiagnosticNote[]>('aiNotes');
  const clientComments = comments.filter(comment=>comment.companyId===companies[0].id);
  const [selectedCompanyId,setSelectedCompanyId] = useState<string | null>(null);
  const selectedCompany = companies.find(company=>company.id===selectedCompanyId);
@@ -172,8 +159,8 @@ export default function Home(){
    actions.filter(action=>isOverdue(action,today)||dueSoon(action,today,warningDays)).forEach(action=>{
      const late = isOverdue(action,today);
      const key = `${action.id}:${action.due}:${late?'late':`soon-${warningDays}`}`;
-     if(deadlineNotices.current.has(key)) return;
-     deadlineNotices.current.add(key);
+     if(readDemoState<string[]>('deadlineNoticeKeys').includes(key)) return;
+     writeDemoState<string[]>('deadlineNoticeKeys', current => [...current, key]);
      notify({title:late?'Ação atrasada':'Prazo próximo', detail:`${action.title} · ${action.owner} · ${action.scope??'Todas as unidades'} · prazo ${action.due}`,page:'actions',target:{kind:'action',id:action.id}});
    });
  },[actions,today,warningDays,notify]);
@@ -220,44 +207,26 @@ export default function Home(){
  }
 
  async function inviteAccess(invite: Omit<AccessInvite,'id'|'status'>) {
-   if(accessApiConfig){
-     const created=await createAccessInvitation(accessApiConfig,invite);
-     setAccessInvites(current=>[mapApiInvitation(created),...current]);
-     notify({title:'Convite criado na API',detail:invite.email+' · '+invite.role,page:'setup'});
-     return;
-   }
    setAccessInvites(current=>[{...invite,id:crypto.randomUUID(),status:'Pendente'},...current]);
    notify({title:'Convite criado',detail:invite.email+' · '+invite.role,page:'setup'});
  }
 
  async function revokeAccessInvite(id: string, reason: string) {
-   if(accessApiConfig) await revokeAccessInvitation(accessApiConfig,id,reason);
    setAccessInvites(current=>current.map(invite=>invite.id===id?{...invite,status:'Revogado',revocationReason:reason}:invite));
    notify({title:'Convite revogado',detail:'A operação foi registrada com justificativa.',page:'setup'});
  }
 
  async function toggleAccessMember(id: string) {
-   const member=accessMembers.find(item=>item.id===id);
-   if(accessApiConfig && member){
-     await changeAccessMemberStatus(accessApiConfig,id,member.status!=='Ativa');
-   }
    setAccessMembers(current=>current.map(member=>member.id===id?{...member,status:member.status==='Ativa'?'Suspensa':'Ativa'}:member));
    notify({title:'Status de acesso atualizado',detail:'Alteração demonstrativa registrada.',page:'setup'});
  }
 
  async function grantSupport(grant: Omit<SupportGrant,'id'|'status'>) {
-   if(accessApiConfig){
-     const created=await createSupportGrant(accessApiConfig,grant);
-     setSupportGrants(current=>[mapApiGrant(created),...current]);
-     notify({title:'Suporte temporário concedido na API',detail:'Escopo: '+grant.scope+' · expira em '+grant.expiresAt,page:'setup'});
-     return;
-   }
    setSupportGrants(current=>[{...grant,id:crypto.randomUUID(),status:'Ativo'},...current]);
    notify({title:'Suporte temporário concedido',detail:'Escopo: '+grant.scope+' · expira em '+grant.expiresAt,page:'setup'});
  }
 
  async function revokeSupport(id: string) {
-   if(accessApiConfig) await revokeSupportGrant(accessApiConfig,id);
    setSupportGrants(current=>current.map(grant=>grant.id===id?{...grant,status:'Revogado'}:grant));
    notify({title:'Acesso temporário revogado',detail:'A operação demonstrativa foi registrada.',page:'setup'});
  }
@@ -530,26 +499,26 @@ export default function Home(){
  useEffect(()=>{document.title=`${pageTitle} | ${areaNames[area]} | ICF Hub`;},[pageTitle,area]);
  return (
    <ConsultantDirectory.Provider value={consultants}><MotionSystem><HubEntrance>
+    {storageWarning && <p className="demo-storage-status" role="status">Armazenamento indisponível. As alterações ficam nesta sessão enquanto a página estiver aberta.</p>}
    <div className="hub-shell">
      <a className="hub-skip-link" href="#hub-content-title" inert={mobileMenuOpen} onClick={event=>{event.preventDefault();heading.current?.focus();}}>Pular para o conteúdo</a>
      <HubNavigation key={area} area={area} tab={tab} onNavigate={navigate} menuOpen={mobileMenuOpen} onMenuOpen={setMobileMenuOpen} />
      <main className="main hub-main" inert={mobileMenuOpen}>
        <header className="topbar hub-topbar">
          <img className="hub-mobile-brand" src="/icons/ilimit.svg" width="27" height="28" alt="iLimit" data-brand-destination />
-         <div className="hub-area-switch" role="group" aria-label="Alternar visão de demonstração">
+         {session.role === 'admin' ? <div className="hub-area-switch" role="group" aria-label="Alternar visão de demonstração">
            {(['management','client'] as const).map(view => (
              <button key={view} type="button" aria-pressed={area === view}
                onClick={event=>selectArea(view, event.currentTarget)}>{areaNames[view]}</button>
            ))}
-         </div>
+         </div> : <span className="demo">{areaNames.client}</span>}
          <div className="hub-topbar-status">
-           <a className="motion-lab-link" href="/design-system" aria-label="Abrir Motion Lab, o design system"><WandSparkles size={14} aria-hidden="true"/><span>Motion Lab</span></a>
-           <MotionControl/>
            <span className="demo">Dados demonstrativos</span>
            <button type="button" className="hub-notification-bell" aria-label={`Notificações, ${unreadNotifications} não lidas`}
              onClick={event=>navigate('notifications',event.currentTarget)}>
              <Bell size={18} aria-hidden="true"/><span aria-hidden="true">{unreadNotifications}</span>
            </button>
+           <button type="button" className="motion-lab-link" onClick={onSignOut} aria-label={`Sair da conta ${session.name}`}><LogOut size={14} aria-hidden="true"/><span>Sair</span></button>
          </div>
        </header>
        <div className="content hub-content" ref={viewport} data-route-motion={hasNavigated}>

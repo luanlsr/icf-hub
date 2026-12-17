@@ -1,0 +1,42 @@
+.account-page {
+  height: 100dvh;
+  overflow-y: auto;
+  width: min(100%, 78rem);
+  margin-inline: auto;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+.account-header,
+.account-header > div,
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.account-header { justify-content: space-between; }
+.account-header img { width: 2.4rem; height: 2.4rem; }
+
+.account-content {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 28rem);
+  margin: clamp(2rem, 9vh, 5rem) auto 0;
+  overflow-wrap: anywhere;
+}
+
+.account-content-wide { width: 100%; margin-top: 2rem; }
+.account-card { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 2rem); }
+.account-card h1, .account-card h2, .account-card p, .account-identity { margin: 0; }
+.account-card h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
+.account-card h2 { font-size: 1.1rem; }
+.account-card > button { justify-self: start; }
+.account-actions { flex-wrap: wrap; }
+.account-error, .account-message { margin: 0; border-radius: .6rem; padding: .75rem 1rem; }
+.account-error { color: #ffd3d8; background: #47213b; }
+.account-message { color: #c7f3df; background: #13343b; }
+.account-units { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.account-units li { display: grid; gap: .25rem; padding-block: .5rem; border-block-start: 1px solid #6c85be55; }
+.account-share-link { display: grid; gap: .35rem; margin-top: .75rem; }
+.account-share-link input { width: 100%; }
+.account-environment-link { justify-self: start; text-decoration: none; }

@@ -1,16 +1,20 @@
-import { useEffect, useReducer } from 'react';
+import { useDemoState } from './use-demo-state';
+import { useCallback, useEffect } from 'react';
 import {
-  dataWorkspaceReducer, initialDataState, type Connection, type MetricDraft, type Provider, type RejectedImportRow, type ImportContext,
+  dataWorkspaceReducer, type DataWorkspaceState, type Connection, type MetricDraft, type Provider, type RejectedImportRow, type ImportContext,
 } from '@/lib/data-workspace';
 
 export function useDataWorkspace(companyId: string) {
-  const [state,dispatch] = useReducer(dataWorkspaceReducer,initialDataState);
+  const [state, setState] = useDemoState<DataWorkspaceState>('dataWorkspace');
+  const dispatch = useCallback((action: Parameters<typeof dataWorkspaceReducer>[1]) => {
+    setState(current => dataWorkspaceReducer(current, action));
+  }, [setState]);
   useEffect(()=>{
     const timers = state.syncs.filter(run=>run.state==='running').map(run=>
       window.setTimeout(()=>dispatch({type:'sync-finish',id:run.id,companyId,at:new Date().toISOString()}),
         Math.max(0,Date.parse(run.startedAt)+800-Date.now())));
     return ()=>timers.forEach(timer=>window.clearTimeout(timer));
-  },[state.syncs,companyId]);
+  },[state.syncs,companyId,dispatch]);
 
   return {
     state,

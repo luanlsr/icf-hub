@@ -1,3 +1,4 @@
+import { demoData } from './demo-store';
 import { dimensions } from './mock';
 
 export type MetricDraft = {
@@ -41,7 +42,7 @@ export type DataWorkspaceState = {
   connections: Connection[];
   syncs: SyncRun[];
 };
-export const initialDataState: DataWorkspaceState = { records: [], imports: [], connections: [], syncs: [] };
+export const initialDataState: DataWorkspaceState = demoData.dataWorkspace;
 export const dataTimestamp = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Cuiaba',
 });

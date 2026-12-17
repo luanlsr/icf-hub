@@ -1,3 +1,4 @@
+import { demoData } from './demo-store';
 import type { PlanAction } from './mock';
 import type { MetricRecord } from './data-workspace';
 import type { DiagnosticSnapshot } from '@/app/hub-diagnostic-history';
@@ -5,7 +6,7 @@ import type { Reward } from '@/app/hub-rewards';
 import type { ExecutionEvent } from './execution';
 
 export type XpRules = { version:number; points:Record<Reward,number|null>; reason:string; at?:string; author?:string };
-export const initialXpRules:XpRules = {version:0,points:{diagnostic:null,metric:null,action:null,plan:null},reason:'Pontuação ainda não configurada.'};
+export const initialXpRules: XpRules = demoData.xpRules[0];
 export type AchievementCandidate = { key:string; reward:Reward; sourceId:string; label:string; page:'history'|'data'|'actions' };
 export type AchievementEvent = AchievementCandidate & { companyId:string; active:boolean; points:number|null; ruleVersion:number; at:string; history:ExecutionEvent[] };
 export function achievementCandidates(companyId:string,actions:PlanAction[],records:MetricRecord[],snapshots:DiagnosticSnapshot[]):AchievementCandidate[] {

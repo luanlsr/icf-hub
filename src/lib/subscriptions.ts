@@ -1,12 +1,9 @@
+import { demoData } from './demo-store';
 import type { ExecutionEvent } from './execution';
 export const planFeatures={diagnostic:'Diagnóstico e relatórios',data:'Dados e métricas',actions:'Metas e planos de ação',integrations:'Integrações',gamification:'Missões e conquistas',ai:'Recursos de IA'} as const;
 export type PlanFeature=keyof typeof planFeatures;
 export type PlanVersion={id:string;name:string;version:number;priceCents:number|null;features:Record<PlanFeature,boolean>;limits:{units:number|null;metrics:number|null};at?:string;reason?:string;author?:string};
-const core={diagnostic:true,data:true,actions:true,integrations:true,gamification:true};
-export const initialPlans:PlanVersion[]=[
-  {id:'essential',name:'Essencial',version:1,priceCents:24900,features:{...core,ai:false},limits:{units:null,metrics:null}},
-  {id:'advanced',name:'Evolução com IA',version:1,priceCents:null,features:{...core,ai:true},limits:{units:null,metrics:null}},
-];
+export const initialPlans: PlanVersion[] = demoData.catalog;
 export const latestPlans=(catalog:PlanVersion[])=>[...catalog.reduce((map,plan)=>{if(!map.has(plan.id)||map.get(plan.id)!.version<plan.version) map.set(plan.id,plan);return map;},new Map<string,PlanVersion>()).values()];
 export type Subscription={companyId:string;plan:PlanVersion;history:ExecutionEvent[]};
 export const commercialStates=['Recebida','Em análise','Aprovada','Recusada'] as const;

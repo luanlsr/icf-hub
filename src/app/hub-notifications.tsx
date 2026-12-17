@@ -41,7 +41,7 @@ export function NotificationsView({ notifications, onRead, onReadAll, onOpen, on
   return <div className="hub-dashboard">
     <section className="insight-panel">
       <header className="insight-heading">
-        <div><h2>Central de avisos</h2><p>{unreadCount} não lidas · registros desta sessão · horário de Cuiabá</p></div>
+        <div><h2>Central de avisos</h2><p>{unreadCount} não lidas · registros da demonstração · horário de Cuiabá</p></div>
         <button type="button" className="secondary-button" disabled={unreadCount === 0} onClick={onReadAll}>Marcar todas como lidas</button>
       </header>
       <div className="dashboard-tabs" role="group" aria-label="Filtrar notificações">
@@ -54,7 +54,7 @@ export function NotificationsView({ notifications, onRead, onReadAll, onOpen, on
       </details>
     </section>
     {visible.length === 0 && <p className="helper" role="status">
-      {unreadOnly ? 'Todas as notificações foram lidas.' : 'Nenhuma notificação nesta sessão.'}
+      {unreadOnly ? 'Todas as notificações foram lidas.' : 'Nenhuma notificação registrada.'}
     </p>}
     <ol className="session-notifications">
       {visible.map(item => <li key={item.id} className="insight-panel" data-unread={!item.read}>

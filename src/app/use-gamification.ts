@@ -1,13 +1,14 @@
+import { useDemoState } from './use-demo-state';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PlanAction } from '@/lib/mock';
 import type { MetricRecord } from '@/lib/data-workspace';
 import type { DiagnosticSnapshot } from './hub-diagnostic-history';
 import type { Reward } from './hub-rewards';
-import { achievementCandidates,initialXpRules,reconcileAchievements,xpTotal,type AchievementEvent,type XpRules } from '@/lib/gamification';
+import { achievementCandidates,reconcileAchievements,xpTotal,type AchievementEvent,type XpRules } from '@/lib/gamification';
 
 export function useGamification(companyId:string,actions:PlanAction[],records:MetricRecord[],snapshots:DiagnosticSnapshot[]) {
-  const [events,setEvents]=useState<AchievementEvent[]>([]);
-  const [rules,setRules]=useState<XpRules[]>([initialXpRules]);
+  const [events,setEvents]=useDemoState<AchievementEvent[]>('xpEvents');
+  const [rules,setRules]=useDemoState<XpRules[]>('xpRules');
   const [notice,setNotice]=useState<Reward|null>(null);
   const previousEarned=useRef<Reward[]>([]);
   const candidates=useMemo(()=>achievementCandidates(companyId,actions,records,snapshots),[companyId,actions,records,snapshots]);

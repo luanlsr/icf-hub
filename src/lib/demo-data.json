@@ -1,0 +1,626 @@
+{
+  "version": 1,
+  "accounts": [
+    {
+      "id": "demo-admin",
+      "name": "Admin iLimit (demo)",
+      "email": "admin@icfhub.demo",
+      "password": "Admin@Demo2026",
+      "role": "admin",
+      "area": "management"
+    },
+    {
+      "id": "demo-cliente",
+      "name": "Usuário Horizonte Mobile (demo)",
+      "email": "cliente@icfhub.demo",
+      "password": "Cliente@Demo2026",
+      "role": "user",
+      "area": "client"
+    }
+  ],
+  "data": {
+    "companies": [
+      {
+        "id": "1",
+        "name": "Horizonte Mobile",
+        "sector": "Varejo de eletrônicos",
+        "status": "Em acompanhamento",
+        "consultant": "Consultor A"
+      },
+      {
+        "id": "2",
+        "name": "Atlas Serviços",
+        "sector": "Serviços",
+        "status": "Atenção",
+        "consultant": "Consultor B"
+      },
+      {
+        "id": "3",
+        "name": "Verde Campo",
+        "sector": "Agronegócio",
+        "status": "Onboarding",
+        "consultant": "Consultor A"
+      }
+    ],
+    "dimensions": [
+      {
+        "id": "posicionamento",
+        "name": "Posicionamento",
+        "score": 82,
+        "note": "Exemplo visual"
+      },
+      {
+        "id": "marketing",
+        "name": "Marketing",
+        "score": 65,
+        "note": "Exemplo visual"
+      },
+      {
+        "id": "trafego",
+        "name": "Tráfego",
+        "score": 47,
+        "note": "Exemplo visual"
+      },
+      {
+        "id": "comercial",
+        "name": "Comercial",
+        "score": 74,
+        "note": "Exemplo visual"
+      },
+      {
+        "id": "operacao",
+        "name": "Operação",
+        "score": 58,
+        "note": "Exemplo visual"
+      },
+      {
+        "id": "dados",
+        "name": "Dados",
+        "score": null,
+        "note": "Dados insuficientes"
+      },
+      {
+        "id": "inteligencia",
+        "name": "Inteligência",
+        "score": 52,
+        "note": "Exemplo visual"
+      }
+    ],
+    "actions": [
+      {
+        "id": "proposal",
+        "title": "Revisar proposta de valor",
+        "owner": "Gestor comercial",
+        "due": "2026-12-12",
+        "dimension": "Posicionamento",
+        "status": "Em andamento",
+        "completed": false
+      },
+      {
+        "id": "sales",
+        "title": "Organizar indicadores de vendas",
+        "owner": "Consultor A",
+        "due": "2026-12-16",
+        "dimension": "Comercial",
+        "goalId": "demo-sales",
+        "priority": "Organizar indicadores de vendas",
+        "status": "Pendente",
+        "completed": false
+      },
+      {
+        "id": "service",
+        "title": "Documentar processo de atendimento",
+        "owner": "Equipe de operação",
+        "due": "2026-12-19",
+        "dimension": "Operação",
+        "status": "Pendente",
+        "completed": false
+      }
+    ],
+    "goals": [
+      {
+        "id": "demo-sales",
+        "title": "Acompanhar oportunidades comerciais",
+        "dimension": "Comercial",
+        "scope": "Todas as unidades",
+        "period": "2026-12",
+        "unit": "oportunidades",
+        "direction": "minimum",
+        "target": 40,
+        "priority": "Organizar indicadores de vendas",
+        "readings": [
+          {
+            "value": 28,
+            "date": "2026-12-10"
+          }
+        ]
+      }
+    ],
+    "businessUnits": [
+      {
+        "id": "headquarters",
+        "name": "Matriz",
+        "location": "Cuiabá · MT",
+        "owner": "Luana Martins",
+        "revenue": [
+          78,
+          89,
+          86,
+          96,
+          104,
+          112
+        ]
+      },
+      {
+        "id": "center",
+        "name": "Loja Centro",
+        "location": "Várzea Grande · MT",
+        "owner": "Equipe comercial",
+        "revenue": [
+          31,
+          32,
+          38,
+          37,
+          44,
+          50
+        ]
+      },
+      {
+        "id": "north",
+        "name": "Loja Norte",
+        "location": "Cuiabá · MT",
+        "owner": "Equipe operação",
+        "revenue": [
+          22,
+          27,
+          25,
+          33,
+          32,
+          40
+        ]
+      }
+    ],
+    "companyDetails": {
+      "objective": "Melhorar previsibilidade comercial",
+      "employees": 12,
+      "products": 24
+    },
+    "accessMembers": [
+      {
+        "id": "member-owner",
+        "name": "Luana Martins",
+        "email": "luana@horizontemobile.demo",
+        "role": "Administrador",
+        "unitIds": [
+          "headquarters",
+          "center",
+          "north"
+        ],
+        "status": "Ativa"
+      },
+      {
+        "id": "member-consultant",
+        "name": "Consultor A",
+        "email": "consultor.a@ilimit.demo",
+        "role": "Visualizador",
+        "unitIds": [
+          "headquarters"
+        ],
+        "status": "Ativa"
+      }
+    ],
+    "crmTeams": [
+      "Relacionamento",
+      "Operações"
+    ],
+    "crmMembers": [
+      {
+        "name": "Consultor A",
+        "team": "Relacionamento"
+      },
+      {
+        "name": "Consultor B",
+        "team": "Operações"
+      }
+    ],
+    "crmAgenda": [
+      {
+        "id": "retail-review",
+        "companyId": "1",
+        "title": "Revisar o mix de produtos por filial",
+        "owner": "Consultor A",
+        "date": "2026-12-15",
+        "done": false
+      },
+      {
+        "id": "atlas-return",
+        "companyId": "2",
+        "title": "Retorno sobre o plano de ação",
+        "owner": "Consultor B",
+        "date": "2026-12-16",
+        "done": false
+      },
+      {
+        "id": "campo-setup",
+        "companyId": "3",
+        "title": "Acompanhar o primeiro diagnóstico",
+        "owner": "Consultor A",
+        "date": "2026-12-18",
+        "done": false
+      }
+    ],
+    "leads": [
+      {
+        "id": "lead-1",
+        "name": "Mariana Costa",
+        "company": "Horizonte Mobile",
+        "value": 24900,
+        "source": "Indicação",
+        "owner": "Ana Lima",
+        "stage": "Qualificado",
+        "next": "2026-12-17"
+      },
+      {
+        "id": "lead-2",
+        "name": "Rafael Souza",
+        "company": "Norte Tech",
+        "value": 12800,
+        "source": "Instagram",
+        "owner": "Bruno Alves",
+        "stage": "Proposta",
+        "next": "2026-12-16"
+      },
+      {
+        "id": "lead-3",
+        "name": "Camila Prado",
+        "company": "Vértice Saúde",
+        "value": 32500,
+        "source": "Evento",
+        "owner": "Ana Lima",
+        "stage": "Negociação",
+        "next": "2026-12-18"
+      },
+      {
+        "id": "lead-4",
+        "name": "Diego Martins",
+        "company": "Casa Campo",
+        "value": 8900,
+        "source": "Site",
+        "owner": "Bruno Alves",
+        "stage": "Novo",
+        "next": "2026-12-19"
+      }
+    ],
+    "work": [
+      {
+        "id": "work-1",
+        "title": "Revisar diagnóstico comercial",
+        "company": "Horizonte Mobile",
+        "owner": "Ana Lima",
+        "priority": "Alta",
+        "status": "Em andamento",
+        "due": "2026-12-17",
+        "dimension": "Comercial",
+        "projectId": "project-1"
+      },
+      {
+        "id": "work-2",
+        "title": "Montar plano de indicadores",
+        "company": "Norte Tech",
+        "owner": "Bruno Alves",
+        "priority": "Média",
+        "status": "Backlog",
+        "due": "2026-12-20",
+        "dimension": "Dados",
+        "projectId": "project-2"
+      },
+      {
+        "id": "work-3",
+        "title": "Validar evidências da operação",
+        "company": "Vértice Saúde",
+        "owner": "Ana Lima",
+        "priority": "Baixa",
+        "status": "Em revisão",
+        "due": "2026-12-16",
+        "dimension": "Operação",
+        "projectId": "project-3"
+      }
+    ],
+    "projects": [
+      {
+        "id": "project-1",
+        "name": "Ciclo de excelência comercial",
+        "company": "Horizonte Mobile",
+        "owner": "Ana Lima",
+        "due": "2027-01-20",
+        "status": "Ativo"
+      },
+      {
+        "id": "project-2",
+        "name": "Estruturação de indicadores",
+        "company": "Norte Tech",
+        "owner": "Bruno Alves",
+        "due": "2027-02-04",
+        "status": "Planejamento"
+      },
+      {
+        "id": "project-3",
+        "name": "Plano de melhoria operacional",
+        "company": "Vértice Saúde",
+        "owner": "Ana Lima",
+        "due": "2026-12-22",
+        "status": "Em revisão"
+      }
+    ],
+    "contracts": [
+      {
+        "id": "contract-1",
+        "company": "Horizonte Mobile",
+        "plan": "Ciclo ICF completo",
+        "value": 2490,
+        "renewal": "2027-01-15",
+        "status": "Ativo"
+      },
+      {
+        "id": "contract-2",
+        "company": "Norte Tech",
+        "plan": "Diagnóstico + acompanhamento",
+        "value": 1490,
+        "renewal": "2026-12-28",
+        "status": "A vencer"
+      }
+    ],
+    "automations": {
+      "onboarding": true,
+      "followup": false,
+      "transition": false
+    },
+    "xpRules": [
+      {
+        "version": 0,
+        "points": {
+          "diagnostic": null,
+          "metric": null,
+          "action": null,
+          "plan": null
+        },
+        "reason": "Pontuação ainda não configurada."
+      }
+    ],
+    "catalog": [
+      {
+        "id": "essential",
+        "name": "Essencial",
+        "version": 1,
+        "priceCents": 24900,
+        "features": {
+          "diagnostic": true,
+          "data": true,
+          "actions": true,
+          "integrations": true,
+          "gamification": true,
+          "ai": false
+        },
+        "limits": {
+          "units": null,
+          "metrics": null
+        }
+      },
+      {
+        "id": "advanced",
+        "name": "Evolução com IA",
+        "version": 1,
+        "priceCents": null,
+        "features": {
+          "diagnostic": true,
+          "data": true,
+          "actions": true,
+          "integrations": true,
+          "gamification": true,
+          "ai": true
+        },
+        "limits": {
+          "units": null,
+          "metrics": null
+        }
+      }
+    ],
+    "subscription": {
+      "companyId": "1",
+      "plan": {
+        "id": "essential",
+        "name": "Essencial",
+        "version": 1,
+        "priceCents": 24900,
+        "features": {
+          "diagnostic": true,
+          "data": true,
+          "actions": true,
+          "integrations": true,
+          "gamification": true,
+          "ai": false
+        },
+        "limits": {
+          "units": null,
+          "metrics": null
+        }
+      },
+      "history": []
+    },
+    "dataWorkspace": {
+      "records": [],
+      "imports": [],
+      "connections": [],
+      "syncs": []
+    },
+    "onboardingStep": 0,
+    "questionIndex": 0,
+    "warningDays": 0,
+    "answers": {},
+    "capacities": {},
+    "diagnosticEvidence": {},
+    "projectComments": {},
+    "notifications": [],
+    "supportRequests": [],
+    "assignments": [],
+    "diagnosticSnapshots": [],
+    "accessInvites": [],
+    "supportGrants": [],
+    "comments": [],
+    "aiNotes": [],
+    "crmContacts": [],
+    "crmEvents": [],
+    "xpEvents": [],
+    "commercialRequests": [],
+    "aiAnalyses": [],
+    "privacyRequests": [],
+    "privacyPolicies": [],
+    "audit": [],
+    "incidents": [],
+    "retentionRuns": [],
+    "deadlineNoticeKeys": [],
+    "retailPeriods": [
+      "Nov/2026",
+      "Dez/2026"
+    ],
+    "retailProducts": [
+      {
+        "id": "iphone-16",
+        "name": "iPhone 16",
+        "finish": "Ultramarino",
+        "price": 4200,
+        "color": "#8da9ff"
+      },
+      {
+        "id": "iphone-17",
+        "name": "iPhone 17",
+        "finish": "Verde-sálvia",
+        "price": 5800,
+        "color": "#8de3c9"
+      },
+      {
+        "id": "iphone-16-plus",
+        "name": "iPhone 16 Plus",
+        "finish": "Rosa",
+        "price": 4900,
+        "color": "#e9a5cd"
+      },
+      {
+        "id": "airpods-pro",
+        "name": "AirPods Pro",
+        "finish": "Branco",
+        "price": 1250,
+        "color": "#f2c85d"
+      }
+    ],
+    "retailSales": {
+      "headquarters": [
+        {
+          "iphone-16": 8,
+          "iphone-17": 4,
+          "iphone-16-plus": 3,
+          "airpods-pro": 6
+        },
+        {
+          "iphone-16": 10,
+          "iphone-17": 5,
+          "iphone-16-plus": 3,
+          "airpods-pro": 7
+        }
+      ],
+      "center": [
+        {
+          "iphone-16": 3,
+          "iphone-17": 2,
+          "iphone-16-plus": 2,
+          "airpods-pro": 3
+        },
+        {
+          "iphone-16": 4,
+          "iphone-17": 2,
+          "iphone-16-plus": 2,
+          "airpods-pro": 6
+        }
+      ],
+      "north": [
+        {
+          "iphone-16": 2,
+          "iphone-17": 1,
+          "iphone-16-plus": 2,
+          "airpods-pro": 4
+        },
+        {
+          "iphone-16": 3,
+          "iphone-17": 2,
+          "iphone-16-plus": 1,
+          "airpods-pro": 3
+        }
+      ]
+    },
+    "diagnosticQuestions": [
+      {
+        "dimension": "Posicionamento",
+        "prompt": "Sua empresa tem clareza sobre o público que atende e o valor que entrega?",
+        "options": [
+          "Ainda estamos definindo",
+          "Temos uma direção inicial",
+          "Sim, isso está documentado"
+        ]
+      },
+      {
+        "dimension": "Marketing",
+        "prompt": "Como sua empresa acompanha a origem das oportunidades comerciais?",
+        "options": [
+          "Ainda não acompanhamos",
+          "Acompanhamos parcialmente",
+          "Temos rotina e indicadores"
+        ]
+      },
+      {
+        "dimension": "Operação",
+        "prompt": "Os principais processos da operação estão visíveis para a equipe?",
+        "options": [
+          "Dependem muito de pessoas-chave",
+          "Alguns estão documentados",
+          "Estão documentados e revisados"
+        ]
+      },
+      {
+        "dimension": "Tráfego",
+        "prompt": "Como sua empresa acompanha os resultados dos canais de aquisição?",
+        "options": [
+          "Ainda não acompanhamos",
+          "Revisamos alguns canais",
+          "Registramos resultados por canal e período"
+        ]
+      },
+      {
+        "dimension": "Comercial",
+        "prompt": "Como a empresa acompanha as oportunidades comerciais?",
+        "options": [
+          "Ainda não temos uma rotina",
+          "Acompanhamos parte das oportunidades",
+          "Registramos etapas e responsáveis"
+        ]
+      },
+      {
+        "dimension": "Dados",
+        "prompt": "Os indicadores têm origem e período identificados?",
+        "options": [
+          "Ainda precisamos organizar",
+          "Alguns possuem essa informação",
+          "Mantemos origem e período nos registros"
+        ]
+      },
+      {
+        "dimension": "Inteligência",
+        "prompt": "Como a empresa transforma análises em decisões acompanháveis?",
+        "options": [
+          "As decisões ficam dispersas",
+          "Registramos algumas decisões",
+          "Acompanhamos decisões e próximos passos"
+        ]
+      }
+    ]
+  }
+}

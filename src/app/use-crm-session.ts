@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type Dispatch, type SetStateAction } from 'react';
+import { useDemoState } from './use-demo-state';
+import { createContext, useContext, type Dispatch, type SetStateAction } from 'react';
 import { consultants as initialConsultants, type Company } from '@/lib/mock';
 import { validDate } from '@/lib/execution';
 
@@ -11,15 +12,11 @@ type Contact = { id: string; companyId: string; name: string; channel: string };
 type Entry = { id: string; companyId: string; message: string };
 const normalize = (s: string) => s.trim().toLocaleLowerCase('pt-BR');
 export function useCrmSession(companies: Company[], setCompanies: Dispatch<SetStateAction<Company[]>>) {
-  const [teams, setTeams] = useState(['Relacionamento', 'Operações']);
-  const [members, setMembers] = useState(initialConsultants.map((name, i) => ({ name, team: i === 0 ? 'Relacionamento' : 'Operações' })));
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [events, setEvents] = useState<Entry[]>([]);
-  const [agenda, setAgenda] = useState<Touchpoint[]>([
-    {id:'retail-review', companyId:'1', title:'Revisar o mix de produtos por filial', owner:initialConsultants[0], date:'2026-12-15', done:false},
-    {id:'atlas-return', companyId:'2', title:'Retorno sobre o plano de ação', owner:initialConsultants[1], date:'2026-12-16', done:false},
-    {id:'campo-setup', companyId:'3', title:'Acompanhar o primeiro diagnóstico', owner:initialConsultants[0], date:'2026-12-18', done:false},
-  ]);
+  const [teams, setTeams] = useDemoState<string[]>('crmTeams');
+  const [members, setMembers] = useDemoState<{ name: string; team: string }[]>('crmMembers');
+  const [contacts, setContacts] = useDemoState<Contact[]>('crmContacts');
+  const [events, setEvents] = useDemoState<Entry[]>('crmEvents');
+  const [agenda, setAgenda] = useDemoState<Touchpoint[]>('crmAgenda');
   const roster = members.map(member => member.name);
   function record(companyId: string, message: string) {
     const event = { id:crypto.randomUUID(), companyId, message };

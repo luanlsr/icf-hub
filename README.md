@@ -13,9 +13,24 @@ npm run dev
 
 Abra http://localhost:3000.
 
+No modo demonstrativo, [demo-data.json](src/lib/demo-data.json) fornece os dados fictícios iniciais. A interface salva as alterações em JSON no armazenamento local do navegador, sob a chave `icf-hub:demo`. Os registros reaparecem ao recarregar no mesmo perfil e endereço. Para retornar aos dados iniciais, remova essa chave nas ferramentas do navegador. Use somente dados fictícios na demonstração.
+
+A leitura e a gravação passam por [demo-store.ts](src/lib/demo-store.ts) (hook `useDemoState`). Para migrar para a API/Supabase, troque a implementação desse módulo; as telas não precisam mudar. Na Vercel o filesystem é somente leitura, por isso o JSON é a base inicial e as alterações ficam no navegador de cada pessoa.
+
+### Contas de demonstração
+
+O login demonstrativo usa as contas de `accounts` em [demo-data.json](src/lib/demo-data.json). A verificação acontece no navegador e não protege dados.
+
+| Visão | E-mail | Senha |
+| --- | --- | --- |
+| iLimit Management (admin) | `admin@icfhub.demo` | `Admin@Demo2026` |
+| Portal do Cliente (usuário) | `cliente@icfhub.demo` | `Cliente@Demo2026` |
+
+O admin pode alternar entre as duas visões. O usuário vê apenas o Portal do Cliente.
+
 ## O que existe
 - Next.js + TypeScript, interface responsiva
-- Alternância entre iLimit Management e Portal do Cliente
+- Ambiente demonstrativo com alternância de visões. No modo conectado, iLimit Management e Portal do Cliente têm rotas e vínculos de acesso próprios.
 - Guia inicial conectado ao cadastro e às unidades da sessão, com encaminhamento ao diagnóstico; navegação acessível por teclado e menu mobile com fundo inativo
 - Dashboard, empresas, sete dimensões e planos de ação com mocks
 - Portal da Horizonte Mobile com mostruário Apple, ranking por unidades ou receita e comparação por loja e período
@@ -32,7 +47,7 @@ Abra http://localhost:3000.
 - Contexto, decisões, perguntas bloqueantes e `AGENTS.md` para Codex
 
 ## O que NÃO existe
-Fluxo completo de autenticação/cadastro/recuperação em produção, integrações reais Kommo/Reportei, IA conectada e metodologia oficial implementada. O backend .NET/EF Core possui base de sessão Identity (login de conta confirmada, sessão, logout e CSRF), migrations e RLS comprovadas no PostgreSQL de testes; implantação e conta runtime ainda precisam ser provisionadas. O frontend usa mocks e não está conectado à API. **Não usar com dados reais.**
+Fluxo completo de autenticação/cadastro/recuperação em produção, integrações reais Kommo/Reportei, IA conectada e metodologia oficial implementada. O backend .NET/EF Core possui base de sessão Identity (login de conta confirmada, sessão, logout e CSRF), migrations e RLS comprovadas no PostgreSQL de testes; implantação e conta runtime ainda precisam ser provisionadas. Os módulos de negócio usam mocks. O modo conectado cobre conta, convites e consulta das filiais autorizadas. **Não usar com dados reais.**
 
 Panorama atualizado: [MVP_STATUS.md](docs/MVP_STATUS.md). Contrato da sessão e pendências: [AUTH_SESSION.md](docs/AUTH_SESSION.md).
 
@@ -40,7 +55,7 @@ Testes de banco: `& ./infra/database/test-isolation.ps1` (Docker ativo, dependê
 
 ## Escopo vigente
 
-Hospedagem preparada: [Vercel + Railway + Supabase](docs/DEPLOY_VERCEL_RAILWAY_SUPABASE.md). O frontend continua demonstrativo; nenhuma publicação ou conexão remota foi realizada. A API usa Docker e exige conexão runtime explícita; migrations usam `ConnectionStrings__IcfHubMigrations` separadamente.
+Hospedagem preparada: [Vercel + Railway + Supabase](docs/DEPLOY_VERCEL_RAILWAY_SUPABASE.md). A demonstração segue disponível e há um modo de acesso conectado. A configuração de hospedagem do repositório ainda precisa ser validada em staging. A API usa Docker e exige conexão runtime explícita; migrations usam `ConnectionStrings__IcfHubMigrations` separadamente.
 
 O [PRD](_bmad-output/planning-artifacts/prd.md) inclui ICF CRM e ICF Work exclusivos da equipe iLimit na primeira versão. A expansão cobre comercial, clientes/contratos, projetos/tarefas, equipes e automações, com transição gradual de Kommo/ClickUp. O Portal do Cliente mantém o fluxo estratégico self-service. O original v1 permanece histórico.
 

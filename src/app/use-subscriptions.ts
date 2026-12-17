@@ -1,29 +1,28 @@
-import { useRef, useState } from 'react';
+import { useDemoState } from './use-demo-state';
+import { readDemoState } from '@/lib/demo-store';
 import { executionEvent } from '@/lib/execution';
-import { initialPlans,latestPlans,planValidation,type CommercialDraft,type CommercialRequest,type CommercialState,type PlanVersion,type Subscription } from '@/lib/subscriptions';
+import { latestPlans,planValidation,type CommercialDraft,type CommercialRequest,type CommercialState,type PlanVersion,type Subscription } from '@/lib/subscriptions';
 import type { Area } from './hub-navigation';
 import type { NotificationDraft } from './hub-notifications';
 
 export function useSubscriptions(company:{id:string;name:string},usage:{units:number;metrics:number},area:Area,notify:(draft:NotificationDraft,recipient?:Area)=>void) {
-  const [catalog,setCatalog]=useState<PlanVersion[]>(initialPlans);
-  const [subscription,setSubscription]=useState<Subscription>({companyId:company.id,plan:initialPlans[0],history:[]});
-  const [requests,setRequests]=useState<CommercialRequest[]>([]);
-  const requestsRef=useRef<CommercialRequest[]>([]);
-  function storeRequests(next:CommercialRequest[]) {requestsRef.current=next;setRequests(next);}
+  const [catalog,setCatalog]=useDemoState<PlanVersion[]>('catalog');
+  const [subscription,setSubscription]=useDemoState<Subscription>('subscription');
+  const [requests,setRequests]=useDemoState<CommercialRequest[]>('commercialRequests');
   function create(draft:CommercialDraft) {
     if(area!=='client'||!draft.context.trim()) return 'Informe o contexto da solicitação.';
     const desiredPlan=draft.kind==='plan'?latestPlans(catalog).find(item=>item.id===draft.planId):undefined;
     if(draft.kind==='plan'&&!desiredPlan) return 'Selecione um plano disponível.';
     if(desiredPlan?.id===subscription.plan.id&&desiredPlan.version===subscription.plan.version) return 'Este plano e versão já estão ativos.';
-    if(requestsRef.current.some(item=>item.companyId===company.id&&item.kind===draft.kind&&['Recebida','Em análise'].includes(item.state)&&item.desiredPlan?.id===desiredPlan?.id&&item.desiredPlan?.version===desiredPlan?.version)) return 'Já existe uma solicitação em aberto para esta opção.';
+    if(readDemoState<CommercialRequest[]>('commercialRequests').some(item=>item.companyId===company.id&&item.kind===draft.kind&&['Recebida','Em análise'].includes(item.state)&&item.desiredPlan?.id===desiredPlan?.id&&item.desiredPlan?.version===desiredPlan?.version)) return 'Já existe uma solicitação em aberto para esta opção.';
     const request:CommercialRequest={id:crypto.randomUUID(),companyId:company.id,companyName:company.name,kind:draft.kind,desiredPlan:desiredPlan?structuredClone(desiredPlan):undefined,context:draft.context.trim(),state:'Recebida',history:[{...executionEvent('Solicitação recebida na demonstração.'),state:'Recebida'}]};
-    storeRequests([request,...requestsRef.current]);
+    setRequests([request,...readDemoState<CommercialRequest[]>('commercialRequests')]);
     notify({title:'Solicitação comercial recebida',detail:desiredPlan?.name??'Apoio consultivo contratado',page:'account',target:{kind:'subscription',id:request.id}});
     notify({title:'Novo pedido comercial',detail:`${company.name} · ${desiredPlan?.name??'Apoio consultivo'}`,page:'account',target:{kind:'subscription',id:request.id}},'management');
     return 'Solicitação recebida. Aguarde a revisão da iLimit.';
   }
   function review(id:string,state:CommercialState,message:string,confirmed:boolean) {
-    const request=requestsRef.current.find(item=>item.id===id);
+    const request=readDemoState<CommercialRequest[]>('commercialRequests').find(item=>item.id===id);
     if(area!=='management'||!request||!message.trim()) return 'Informe a justificativa da decisão.';
     if(['Aprovada','Recusada'].includes(request.state)) return 'Esta solicitação já foi encerrada.';
     if(!['Em análise','Aprovada','Recusada'].includes(state)) return 'Escolha um estado válido.';
@@ -34,7 +33,7 @@ export function useSubscriptions(company:{id:string;name:string},usage:{units:nu
       setSubscription(current=>({...current,plan:structuredClone(request.desiredPlan!),history:[event,...current.history]}));
     }
     const event={...executionEvent(message.trim()),state,author:'Gestor iLimit demonstrativo'};
-    storeRequests(requestsRef.current.map(item=>item.id===id?{...item,state,history:[event,...item.history]}:item));
+    setRequests(readDemoState<CommercialRequest[]>('commercialRequests').map(item=>item.id===id?{...item,state,history:[event,...item.history]}:item));
     notify({title:'Pedido comercial atualizado',detail:`${request.desiredPlan?.name??'Apoio consultivo'} · ${state}`,page:'account',target:{kind:'subscription',id}});
     return state==='Aprovada'?'Aprovação registrada na demonstração.':'Estado do pedido atualizado.';
   }
