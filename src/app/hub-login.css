@@ -1,0 +1,39 @@
+/* Login demonstrativo: o botão "Entrar" vira a logo dourada (ver hub-demo-login.tsx). */
+.login-submit { display: flex; justify-content: center; margin-top: 5px; }
+.login-submit > div { display: flex; justify-content: center; }
+.login-button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(217,173,63,.18);
+  transition: width 300ms var(--ease), border-radius 300ms var(--ease), padding 300ms var(--ease), box-shadow 300ms var(--ease), opacity 180ms ease;
+}
+.login-button-label { display: inline-block; transition: opacity 140ms ease, transform 200ms var(--ease); }
+.login-page:not([data-phase="form"]) .login-button {
+  width: 44px;
+  padding: 0;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 6px #f2c85d22, 0 0 28px #f2c85d66;
+  pointer-events: none;
+}
+.login-page:not([data-phase="form"]) .login-button-label { opacity: 0; transform: scale(.6); }
+.login-page:not([data-phase="form"]) .star-border__light { opacity: 0; }
+.login-page[data-phase="logo"] .login-button { opacity: 0; }
+.login-page[data-phase="logo"] .login-card { animation: login-card-out 360ms var(--ease) both; }
+.login-stage .brand-stage-background { animation: login-stage-in 320ms ease both; }
+.login-stage .brand-stage-title { animation-delay: 760ms; }
+@keyframes login-card-out { to { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(4px); } }
+@keyframes login-stage-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Continuação no Hub: a logo já chega desenhada e segue direto para o menu. */
+.hub-brand-stage[data-from-login] .brand-gold-outline,
+.hub-brand-stage[data-from-login] .brand-gold-piece,
+.hub-brand-stage[data-from-login] .brand-stage-mark > .brand-golden-logo,
+.hub-brand-stage[data-from-login] .brand-stage-title,
+.hub-brand-stage[data-from-login][data-stage="intro"] .brand-stage-background::after { animation: none; }
+.hub-brand-stage[data-from-login] .brand-gold-outline { stroke-dashoffset: 0; opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-button, .login-button-label { transition: none; }
+}

@@ -3,8 +3,22 @@ import { GoldenLogo } from './hub-golden-logo';
 
 type Phase = 'intro' | 'handoff' | 'ready';
 
+// Marcado pelo login quando o botão "Entrar" já virou a logo: a animação continua daqui.
+export const loginHandoffKey = 'icf-hub:login-handoff';
+
+function consumeLoginHandoff() {
+  try {
+    const value = window.sessionStorage.getItem(loginHandoffKey);
+    window.sessionStorage.removeItem(loginHandoffKey);
+    return value === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function HubEntrance({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>('intro');
+  const [fromLogin] = useState(consumeLoginHandoff);
   const frame = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
 
@@ -15,14 +29,14 @@ export function HubEntrance({ children }: { children: ReactNode }) {
     };
     const reveal = window.setTimeout(() => {
       setPhase(current => current === 'intro' ? 'handoff' : current);
-    }, 1780);
+    }, fromLogin ? 700 : 1780);
     finishForReducedMotion();
     preference.addEventListener('change', finishForReducedMotion);
     return () => {
       window.clearTimeout(reveal);
       preference.removeEventListener('change', finishForReducedMotion);
     };
-  }, []);
+  }, [fromLogin]);
 
   useLayoutEffect(() => {
     if (phase !== 'handoff') return;
@@ -60,7 +74,7 @@ export function HubEntrance({ children }: { children: ReactNode }) {
       <div ref={frame} className="hub-frame" data-entrance={phase} inert={phase !== 'ready'}>
         {children}
       </div>
-      {phase !== 'ready' && <div className="hub-brand-stage" data-stage={phase} role="status" aria-label="Carregando o ICF Hub">
+      {phase !== 'ready' && <div className="hub-brand-stage" data-stage={phase} data-from-login={fromLogin || undefined} role="status" aria-label="Carregando o ICF Hub">
         <div className="brand-stage-background" aria-hidden="true" />
         <div className="brand-stage-mark" ref={mark}>
           <GoldenLogo />
