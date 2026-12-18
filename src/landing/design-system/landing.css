@@ -164,10 +164,10 @@ html.lenis, html.lenis body { height: auto; }
 .lp-orbit-hub { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; transform: translate(-50%, -50%); line-height: 1; text-align: center; transition: opacity .5s var(--lp-ease); }
 .lp-orbit-hub b { font-family: var(--lp-font-display), sans-serif; font-size: clamp(18px, 2vw, 26px); letter-spacing: -.02em; }
 .lp-orbit-hub small { margin-top: 4px; font-size: 10px; letter-spacing: .5em; color: var(--lp-gold-light); padding-left: .5em; }
-.lp-orbit-label { --R: calc(var(--size) * .4); position: absolute; left: 50%; top: 50%; display: grid; justify-items: center; gap: 6px; transform: translate(calc(-50% + var(--x) * var(--R)), calc(-15px + var(--y) * var(--R))); transition: transform .8s var(--lp-ease); }
-.lp-orbit-label i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 600; color: var(--lp-gold-light); border: 1px solid rgba(242, 200, 93, .45); background: rgba(0, 0, 45, .7); transition: all .5s var(--lp-ease); }
-.lp-orbit-label span { font-size: clamp(14px, 1.15vw, 16px); font-weight: 500; color: var(--lp-muted); white-space: nowrap; transition: color .4s; }
-.lp-orbit-label.is-active i { width: 38px; height: 38px; color: var(--lp-ink); background: var(--lp-gold-bright); border-color: var(--lp-gold-bright); box-shadow: 0 0 30px rgba(242, 200, 93, .6); }
+.lp-orbit-label { --R: calc(var(--size) * .4); position: absolute; left: 50%; top: 50%; display: grid; justify-items: center; gap: 8px; transform: translate(calc(-50% + var(--x) * var(--R)), calc(-21px + var(--y) * var(--R))); transition: transform .8s var(--lp-ease); }
+.lp-orbit-label i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-style: normal; font-size: 16px; font-weight: 700; color: var(--lp-gold-light); border: 1px solid rgba(242, 200, 93, .45); background: rgba(0, 0, 45, .7); transition: all .5s var(--lp-ease); }
+.lp-orbit-label span { padding: 3px 10px; border-radius: 999px; background: rgba(0, 0, 45, .72); font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; letter-spacing: -.01em; color: #c9d2e2; white-space: nowrap; transition: color .4s; }
+.lp-orbit-label.is-active i { width: 52px; height: 52px; font-size: 19px; color: var(--lp-ink); background: var(--lp-gold-bright); border-color: var(--lp-gold-bright); box-shadow: 0 0 30px rgba(242, 200, 93, .6); }
 .lp-orbit-label.is-active span { color: var(--lp-text); font-weight: 600; }
 .lp-radar-caption { position: absolute; bottom: -8px; margin: 0; font-size: 13px; color: var(--lp-gold-light); opacity: 0; transition: opacity .5s; }
 /* Órbita → radar: os nós viram rótulos dos eixos. */
@@ -262,9 +262,9 @@ html.lenis, html.lenis body { height: auto; }
   .lp-dim-stage { margin-top: 18px; min-height: 0; }
   .lp-dim-name { font-size: 2.1rem; }
   .lp-dim-demo { display: none; }
-  .lp-orbit-label span { font-size: 12px; }
-  .lp-orbit-label i { width: 24px; height: 24px; font-size: 10px; }
-  .lp-orbit-label.is-active i { width: 30px; height: 30px; }
+  .lp-orbit-label { gap: 5px; transform: translate(calc(-50% + var(--x) * var(--R)), calc(-15px + var(--y) * var(--R))); }
+  .lp-orbit-label i { width: 30px; height: 30px; font-size: 13px; }
+  .lp-orbit-label.is-active i { width: 36px; height: 36px; font-size: 14px; }
   .lp-dim-tabs { flex-wrap: nowrap; overflow-x: auto; bottom: 20px; left: 20px; right: 20px; scrollbar-width: none; }
   .lp-dim-tabs button { flex: none; }
   .lp-diag { grid-template-columns: 1fr; padding: 96px 20px; }
