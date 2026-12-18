@@ -17,7 +17,7 @@
 ## A medir na validação
 - LCP do hero (headline) e CLS (deve ser 0: os elementos já ocupam o espaço final).
 - FPS do núcleo em notebook médio e em celular intermediário. Se cair abaixo de 50 fps, reduzir partículas ou desligar o modo `lighter`.
-- Lighthouse mobile da rota `/conheca`.
+- Lighthouse mobile da rota `/`.
 
 ## Próximas fases
 - Cenas pesadas (portal da dobra 04, se virar WebGL) com `next/dynamic` e `IntersectionObserver`.

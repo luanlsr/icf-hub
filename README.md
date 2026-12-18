@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:3000.
+Abra http://localhost:3000. A página inicial `/` é a landing pública de vendas ([src/landing](src/landing)); o login fica em `/login`.
 
 No modo demonstrativo, [demo-data.json](src/lib/demo-data.json) fornece os dados fictícios iniciais. A interface salva as alterações em JSON no armazenamento local do navegador, sob a chave `icf-hub:demo`. Os registros reaparecem ao recarregar no mesmo perfil e endereço. Para retornar aos dados iniciais, remova essa chave nas ferramentas do navegador. Use somente dados fictícios na demonstração.
 
@@ -19,7 +19,7 @@ A leitura e a gravação passam por [demo-store.ts](src/lib/demo-store.ts) (hook
 
 ### Contas de demonstração
 
-O login demonstrativo usa as contas de [demo-accounts.json](src/lib/demo-accounts.json), lidas só no servidor ([route handler](src/app/api/demo-auth/route.ts)). A sessão fica em um cookie httpOnly assinado com `DEMO_AUTH_SECRET`. O [middleware](src/middleware.ts) aplica as regras por rota: `/management` só para admin, `/cliente` só para usuário de empresa, e quem não entrou volta para o login em `/`. É uma proteção de demonstração; os dados de verdade dependem da autorização da API.
+O login demonstrativo usa as contas de [demo-accounts.json](src/lib/demo-accounts.json), lidas só no servidor ([route handler](src/app/api/demo-auth/route.ts)). A sessão fica em um cookie httpOnly assinado com `DEMO_AUTH_SECRET`. O [middleware](src/middleware.ts) aplica as regras por rota: `/management` só para admin, `/cliente` só para usuário de empresa, e quem não entrou volta para o login em `/login`. É uma proteção de demonstração; os dados de verdade dependem da autorização da API.
 
 | Visão | E-mail | Senha |
 | --- | --- | --- |

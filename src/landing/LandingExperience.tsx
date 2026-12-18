@@ -31,7 +31,7 @@ export function LandingExperience() {
         <div className="lp-nav-links">
           <a href="#dimensoes">Metodologia</a>
           <a href="#diagnostico">Diagnóstico</a>
-          <a href="/">Entrar</a>
+          <a className="lp-nav-login" href="/login">Entrar</a>
           <a className="lp-nav-cta" href={cta.primary.href}>{cta.primary.label}</a>
         </div>
       </nav>

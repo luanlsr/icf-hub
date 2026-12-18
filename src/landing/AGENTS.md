@@ -1,6 +1,6 @@
 # Instruções para agentes — Landing do ICF Hub
 
-Pasta da landing pública de vendas, servida em `/conheca` (`src/app/conheca/page.tsx`).
+Pasta da landing pública de vendas, servida na página inicial `/` (`src/app/page.tsx`). O login fica em `/login`.
 
 ## Estrutura
 - `sections/`: uma dobra por arquivo, na ordem do `STORYBOARD.md`.

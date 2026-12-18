@@ -29,9 +29,9 @@ Backend e telas para login, cadastro, confirmação, recuperação e aceite de c
 
 ## Interface conectada
 
-Defina `NEXT_PUBLIC_DATA_MODE=api` e `NEXT_PUBLIC_API_BASE_URL` para servir a página de conta em `/`. `NEXT_PUBLIC_ICF_TENANT_ID` é opcional e indica a empresa inicial. Sem essa configuração, abra o convite ou o endereço da empresa `/#empresa?tenantId=...`. A API valida a associação para consultar empresa e filiais, e responde às operações administrativas de acordo com as permissões vigentes. `NEXT_PUBLIC_DATA_MODE=mock` ou ausência de URL da API mantém a demonstração.
+Defina `NEXT_PUBLIC_DATA_MODE=api` e `NEXT_PUBLIC_API_BASE_URL` para servir a página de conta em `/login`. `NEXT_PUBLIC_ICF_TENANT_ID` é opcional e indica a empresa inicial. Sem essa configuração, abra o convite ou o endereço da empresa `/login#empresa?tenantId=...`. A API valida a associação para consultar empresa e filiais, e responde às operações administrativas de acordo com as permissões vigentes. `NEXT_PUBLIC_DATA_MODE=mock` ou ausência de URL da API mantém a demonstração.
 
-Os futuros templates de e-mail devem gerar links `/#confirmar-email?userId=...&token=...` e `/#redefinir-senha?userId=...&token=...`, com parâmetros codificados por `URLSearchParams`. O fragmento mantém o token fora da requisição de navegação. A interface envia o token à API depois da ação do usuário e remove o fragmento após sucesso. Se o cadastro partiu de um convite, o usuário pode reabrir o convite depois de confirmar a conta.
+Os futuros templates de e-mail devem gerar links `/login#confirmar-email?userId=...&token=...` e `/login#redefinir-senha?userId=...&token=...`, com parâmetros codificados por `URLSearchParams`. O fragmento mantém o token fora da requisição de navegação. A interface envia o token à API depois da ação do usuário e remove o fragmento após sucesso. Se o cadastro partiu de um convite, o usuário pode reabrir o convite depois de confirmar a conta.
 
 No Railway, persistir as chaves Data Protection (`DataProtection__KeyPath`) fora do Git e preparar o proxy confiável/HTTPS. Vercel + Railway exigem estratégia explícita de origem/cookies antes de conectar a interface. Não liberar CORS ou trust de proxy para qualquer origem como atalho. Ver `docs/DEPLOY_VERCEL_RAILWAY_SUPABASE.md`.
 

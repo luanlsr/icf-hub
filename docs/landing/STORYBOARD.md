@@ -1,6 +1,6 @@
 # Storyboard — Landing de vendas do ICF Hub
 
-Rota: `/conheca` (pública, `noindex` enquanto for prévia). O login continua em `/`.
+Rota: `/`, a página inicial (pública, `noindex` enquanto for prévia). O login fica em `/login`, com botão "Entrar" no topo da landing.
 
 ## Fio condutor: o Intelligence Core
 

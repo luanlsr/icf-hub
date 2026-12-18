@@ -3,8 +3,10 @@ import { demoHome, demoSessionCookie, verifyDemoSession, type DemoRole } from '@
 
 // Regras de acesso do modo demonstrativo (no modo conectado a API decide).
 // /management: somente admin. /cliente: somente usuário de empresa.
-// Sem sessão válida, qualquer rota protegida volta para o login em "/".
+// Sem sessão válida, qualquer rota protegida volta para o login em "/login".
+// A página inicial "/" é a landing pública e fica fora destas regras.
 const required: Record<string, DemoRole> = { '/management': 'admin', '/cliente': 'user' };
+const loginPath = '/login';
 
 export async function middleware(request: NextRequest) {
   if (process.env.NEXT_PUBLIC_DATA_MODE === 'api') return NextResponse.next();
@@ -17,7 +19,7 @@ export async function middleware(request: NextRequest) {
     return session ? NextResponse.redirect(new URL(demoHome[session.role], request.url)) : NextResponse.next();
   }
   if (!session) {
-    const response = NextResponse.redirect(new URL('/', request.url));
+    const response = NextResponse.redirect(new URL(loginPath, request.url));
     response.cookies.delete(demoSessionCookie);
     return response;
   }
@@ -29,5 +31,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   runtime: 'nodejs',
-  matcher: ['/', '/management/:path*', '/cliente/:path*'],
+  matcher: ['/login', '/management/:path*', '/cliente/:path*'],
 };

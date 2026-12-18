@@ -1,9 +1,22 @@
-import { accountApiConfig } from '@/lib/access-api';
-import { HubAccount } from './hub-account';
-import { DemoLogin } from './hub-demo-login';
+import type { Metadata } from 'next';
+import { Inter, Inter_Tight } from 'next/font/google';
+import { LandingExperience } from '@/landing/LandingExperience';
 
-// Modo demonstrativo: "/" é o login. Quem já entrou é levado pelo middleware
-// para a sua visão (/management ou /cliente).
+const body = Inter({ subsets: ['latin'], variable: '--lp-font-body', display: 'swap' });
+const display = Inter_Tight({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--lp-font-display', display: 'swap' });
+
+export const metadata: Metadata = {
+  title: 'ICF Hub | Inteligência empresarial com a metodologia ICF',
+  description: 'Diagnóstico, indicadores, metas e planos de ação da sua empresa num só lugar. Conheça o ICF Hub, da iLimit.',
+  // Prévia: fora dos buscadores até a aprovação do conteúdo final.
+  robots: { index: false, follow: false },
+};
+
+// Página inicial: landing pública de vendas (src/landing). O login fica em /login.
 export default function Home() {
-  return accountApiConfig ? <HubAccount config={accountApiConfig} /> : <DemoLogin />;
+  return (
+    <div className={`${body.variable} ${display.variable}`}>
+      <LandingExperience />
+    </div>
+  );
 }

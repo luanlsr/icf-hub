@@ -72,7 +72,7 @@ export function DemoWorkspace({viewer}:{viewer:DemoViewer}) {
  useEffect(() => setReady(true), []);
  const signOut = async () => {
    await fetch('/api/demo-auth', {method:'DELETE'}).catch(() => undefined);
-   window.location.assign('/');
+   window.location.assign('/login');
  };
  return ready ? <HubDemo viewer={viewer} onSignOut={signOut} /> : <p className="demo-loading" role="status">Carregando demonstração…</p>;
 }

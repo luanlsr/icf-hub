@@ -2,7 +2,7 @@
   "name": "ICF Hub | iLimit",
   "short_name": "ICF Hub",
   "description": "Plataforma demonstrativa da iLimit baseada na metodologia ICF.",
-  "start_url": "/",
+  "start_url": "/login",
   "display": "standalone",
   "background_color": "#00002D",
   "theme_color": "#00002D",

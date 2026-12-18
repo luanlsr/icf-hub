@@ -75,6 +75,9 @@ html.lenis, html.lenis body { height: auto; }
 .lp-nav-links a:hover { color: var(--lp-text); }
 .lp-nav-cta { padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(242, 200, 93, .45); color: var(--lp-gold-bright) !important; }
 .lp-nav-cta:hover { background: rgba(242, 200, 93, .1); }
+.lp-nav-login { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--lp-line-strong); color: var(--lp-text) !important; background: rgba(255, 255, 255, .04); }
+.lp-nav-login::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lp-gold-bright); box-shadow: 0 0 10px rgba(242, 200, 93, .7); }
+.lp-nav-login:hover { border-color: rgba(242, 200, 93, .5); background: rgba(242, 200, 93, .06); }
 
 /* ---------- DOBRA 01 · Hero ---------- */
 .lp-hero { position: relative; min-height: 100vh; padding: clamp(120px, 17vh, 170px) var(--lp-pad) 80px; text-align: center; overflow: clip; }
@@ -163,7 +166,7 @@ html.lenis, html.lenis body { height: auto; }
 .lp-orbit-hub small { margin-top: 4px; font-size: 10px; letter-spacing: .5em; color: var(--lp-gold-light); padding-left: .5em; }
 .lp-orbit-label { --R: calc(var(--size) * .4); position: absolute; left: 50%; top: 50%; display: grid; justify-items: center; gap: 6px; transform: translate(calc(-50% + var(--x) * var(--R)), calc(-15px + var(--y) * var(--R))); transition: transform .8s var(--lp-ease); }
 .lp-orbit-label i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 600; color: var(--lp-gold-light); border: 1px solid rgba(242, 200, 93, .45); background: rgba(0, 0, 45, .7); transition: all .5s var(--lp-ease); }
-.lp-orbit-label span { font-size: 12.5px; color: var(--lp-muted); white-space: nowrap; transition: color .4s; }
+.lp-orbit-label span { font-size: clamp(14px, 1.15vw, 16px); font-weight: 500; color: var(--lp-muted); white-space: nowrap; transition: color .4s; }
 .lp-orbit-label.is-active i { width: 38px; height: 38px; color: var(--lp-ink); background: var(--lp-gold-bright); border-color: var(--lp-gold-bright); box-shadow: 0 0 30px rgba(242, 200, 93, .6); }
 .lp-orbit-label.is-active span { color: var(--lp-text); font-weight: 600; }
 .lp-radar-caption { position: absolute; bottom: -8px; margin: 0; font-size: 13px; color: var(--lp-gold-light); opacity: 0; transition: opacity .5s; }
@@ -239,8 +242,11 @@ html.lenis, html.lenis body { height: auto; }
   .lp-float-a { left: -2%; } .lp-float-b { right: -2%; }
 }
 @media (max-width: 760px) {
-  .lp-nav-links a:not(.lp-nav-cta) { display: none; }
-  .lp-nav-cta { padding: 8px 14px; font-size: 13px; }
+  .lp-nav { padding-inline: 16px; }
+  .lp-nav-links { gap: 8px; }
+  .lp-nav-links a:not(.lp-nav-cta):not(.lp-nav-login) { display: none; }
+  .lp-nav-cta, .lp-nav-login { padding: 8px 12px; font-size: 12.5px; }
+  .lp-nav-cta { display: none; }
   .lp-hero { padding-top: 118px; }
   .lp-hero-cta .lp-btn { width: 100%; }
   .lp-dash-frame { grid-template-columns: 1fr; }
@@ -256,7 +262,7 @@ html.lenis, html.lenis body { height: auto; }
   .lp-dim-stage { margin-top: 18px; min-height: 0; }
   .lp-dim-name { font-size: 2.1rem; }
   .lp-dim-demo { display: none; }
-  .lp-orbit-label span { font-size: 10.5px; }
+  .lp-orbit-label span { font-size: 12px; }
   .lp-orbit-label i { width: 24px; height: 24px; font-size: 10px; }
   .lp-orbit-label.is-active i { width: 30px; height: 30px; }
   .lp-dim-tabs { flex-wrap: nowrap; overflow-x: auto; bottom: 20px; left: 20px; right: 20px; scrollbar-width: none; }
