@@ -5,9 +5,12 @@ import ClickSpark, { type ClickSparkHandle } from '@/components/react-bits/Click
 import StarBorder from '@/components/react-bits/StarBorder';
 import { GoldenLogo } from './hub-golden-logo';
 import { loginHandoffKey } from './hub-entrance';
+import { acceptDocuments, hasConsent } from '@/lib/consent';
+import { legalDocuments } from '@/lib/legal';
 import './hub-account.css';
 import './hub-insights.css';
 import './hub-login.css';
+import './legal.css';
 
 type Phase = 'form' | 'collapse' | 'logo';
 
@@ -56,7 +59,8 @@ export function DemoLogin() {
       ], { duration: 640, easing: 'cubic-bezier(.45,.04,.2,1)', fill: 'both' });
     }
     // 3. A tela seguinte continua a mesma animação até a logo pousar no menu.
-    try { window.sessionStorage.setItem(loginHandoffKey, '1'); } catch { /* segue sem a continuação */ }
+    // Armazenamento de preferência: só com consentimento (Política de Cookies).
+    if (hasConsent('preferences')) { try { window.sessionStorage.setItem(loginHandoffKey, '1'); } catch { /* segue sem a continuação */ } }
     return () => window.clearTimeout(leave);
   }, [phase, origin]);
 
@@ -73,6 +77,8 @@ export function DemoLogin() {
       });
       const data = await response.json() as { redirectTo?: string; error?: string };
       if (response.ok && data.redirectTo) {
+        // Registro de ciência dos Termos e da Política vigentes (art. 8º, §2º e art. 9º).
+        acceptDocuments(['terms', 'privacy'], String(form.get('email') ?? ''));
         enter(data.redirectTo);
         return;
       }
@@ -92,6 +98,7 @@ export function DemoLogin() {
         <form className="data-form" onSubmit={submit}>
           <label>E-mail<input name="email" type="email" autoComplete="username" required /></label>
           <label>Senha<input name="password" type="password" autoComplete="current-password" required /></label>
+          <p className="login-legal">Ao entrar, você declara que leu e concorda com os <a href={legalDocuments.terms.path} target="_blank" rel="noreferrer">Termos de Uso</a> e está ciente da <a href={legalDocuments.privacy.path} target="_blank" rel="noreferrer">Política de Privacidade</a>.</p>
           {error && <p className="account-error" role="alert">{error}</p>}
           <div className="login-submit" ref={submitArea}>
             <ClickSpark ref={spark} sparkColor={[gold, '#fff0b0', '#d9ad3f']} sparkCount={12} sparkRadius={34} sparkSize={11} shape="star" glow={.6} duration={620}>

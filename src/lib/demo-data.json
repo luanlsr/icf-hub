@@ -456,6 +456,7 @@
     "commercialRequests": [],
     "aiAnalyses": [],
     "privacyRequests": [],
+    "subjectRequests": [],
     "privacyPolicies": [],
     "audit": [],
     "incidents": [],

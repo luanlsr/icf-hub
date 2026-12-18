@@ -1,0 +1,66 @@
+/* Páginas públicas de políticas e banner de cookies. Cores alinhadas a globals.css,
+   mas com valores próprios para funcionar também sobre a landing (.lp). */
+.legal-page{height:100dvh;overflow-y:auto;color:#f4f7fb;background:#00002d;font-size:15px;line-height:1.65}
+.legal-header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px clamp(16px,4vw,48px);background:rgba(0,0,45,.88);border-bottom:1px solid rgba(207,220,238,.12);backdrop-filter:blur(14px)}
+.legal-brand{display:inline-flex;align-items:center;gap:10px;color:#f4f7fb;font-weight:700;text-decoration:none}
+.legal-header nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.legal-header nav a,.legal-footer-links a{color:#94a2b6;font-size:13px;text-decoration:none}
+.legal-header nav a:hover,.legal-footer-links a:hover{color:#f2c85d}
+.legal-main{width:min(100%,60rem);margin:0 auto;padding:48px clamp(16px,4vw,32px) 32px}
+.legal-eyebrow{margin:0;color:#f2c85d;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.legal-main h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.05;margin:10px 0 14px}
+.legal-intro{color:#c3cbd8;font-size:17px;max-width:48rem;margin:0}
+.legal-meta{color:#94a2b6;font-size:13px;margin:16px 0 0}
+.legal-pending{margin:20px 0 0;padding:12px 14px;border:1px solid rgba(217,173,63,.3);border-radius:12px;background:rgba(217,173,63,.08);color:#e8d6a3;font-size:13px}
+.legal-mark{background:rgba(217,173,63,.2);color:#f2c85d;border-radius:4px;padding:0 4px}
+.legal-article{margin-top:28px}
+.legal-article h2{font-size:21px;letter-spacing:-.02em;margin:40px 0 10px;scroll-margin-top:90px}
+.legal-article p,.legal-article li{color:#d5dbe5}
+.legal-article ul,.legal-article ol{padding-left:22px}
+.legal-article li{margin:6px 0}
+.legal-article small{color:#94a2b6}
+.legal-article a,.legal-footer a{color:#f2c85d}
+.legal-article code{font-size:13px;color:#f4f7fb}
+.legal-table-wrap{overflow-x:auto;margin:16px 0;border:1px solid rgba(207,220,238,.14);border-radius:14px}
+.legal-table{width:100%;min-width:720px;border-collapse:collapse;font-size:13px}
+.legal-table th,.legal-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(207,220,238,.1)}
+.legal-table thead th{color:#94a2b6;font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:rgba(255,255,255,.03)}
+.legal-table tbody th{color:#f4f7fb;font-weight:600;font-size:13px;text-transform:none;letter-spacing:0;min-width:160px}
+.legal-table td{color:#c3cbd8}
+.legal-table small{display:block;margin-top:4px}
+.legal-footer{border-top:1px solid rgba(207,220,238,.12);padding:24px clamp(16px,4vw,48px) 40px;color:#94a2b6;font-size:13px;text-align:center}
+.legal-footer p{margin:6px 0}
+.legal-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:12px!important}
+.legal-link-button{border:0;background:none;padding:0;color:#94a2b6;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.legal-link-button:hover{color:#f2c85d}
+.legal-cta{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:#d9ad3f;color:#00002d;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.legal-cta:hover{background:#f2c85d}
+.legal-form{display:grid;gap:14px;margin-top:12px;padding:20px;border:1px solid rgba(207,220,238,.14);border-radius:16px;background:#08083f}
+.legal-form label{display:grid;gap:6px;color:#c3cbd8;font-size:13px;font-weight:600}
+.legal-form input:not([type=checkbox]),.legal-form select,.legal-form textarea{width:100%;min-height:46px;padding:11px 12px;border:1px solid rgba(207,220,238,.22);border-radius:12px;background:#00002d;color:#f4f7fb;font:inherit;font-size:16px}
+.legal-form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.legal-check{display:flex!important;align-items:flex-start;gap:10px;font-weight:400!important}
+.legal-check input{width:20px;height:20px;margin-top:2px;accent-color:#d9ad3f;flex-shrink:0}
+.legal-small{color:#94a2b6;font-size:12px;margin:0}
+.legal-error{margin:0;padding:10px 12px;border-radius:10px;background:#47213b;color:#ffd3d8}
+.legal-success{display:grid;gap:8px;margin-top:12px;padding:20px;border:1px solid rgba(103,210,181,.3);border-radius:16px;background:rgba(103,210,181,.08)}
+.legal-success p{margin:0}
+.legal-page :focus-visible,.cookie-consent :focus-visible{outline:2px solid #f2c85d;outline-offset:3px}
+.cookie-consent{position:fixed;z-index:1000;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));max-width:44rem;margin-inline:auto;max-height:calc(100dvh - 32px);overflow-y:auto;display:grid;gap:14px;padding:18px 20px;border:1px solid rgba(207,220,238,.2);border-radius:18px;background:rgba(8,8,63,.97);color:#f4f7fb;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5}
+.cookie-consent h2{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+.cookie-consent p{margin:0;color:#c3cbd8}
+.cookie-consent a{color:#f2c85d}
+.cookie-consent-options{display:grid;gap:10px;margin:12px 0 0;padding:0;border:0}
+.cookie-consent-options legend{padding:0;margin-bottom:6px;color:#94a2b6;font-size:12px}
+.cookie-consent-option{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid rgba(207,220,238,.12);border-radius:12px}
+.cookie-consent-option input{width:20px;height:20px;margin-top:2px;accent-color:#d9ad3f;flex-shrink:0}
+.cookie-consent-option strong,.cookie-consent-option small{display:block}
+.cookie-consent-option small{color:#94a2b6;font-size:12px}
+.cookie-consent-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.cookie-button{min-height:44px;padding:10px 16px;border:1px solid #d9ad3f;border-radius:12px;background:#d9ad3f;color:#00002d;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.cookie-button:hover{background:#f2c85d}
+.cookie-button-ghost{background:transparent;color:#f4f7fb;border-color:rgba(207,220,238,.3)}
+.cookie-button-ghost:hover{background:rgba(255,255,255,.08)}
+.login-legal{margin:0;color:#94a2b6;font-size:12px;line-height:1.5}
+.login-legal a{color:#f2c85d}
+@media(max-width:640px){.legal-form-row{grid-template-columns:1fr}.cookie-consent-actions{justify-content:stretch}.cookie-button{flex:1 1 100%}}
