@@ -15,7 +15,7 @@ export function Closing() {
     const radar = document.querySelector<HTMLElement>('[data-radar]');
     ScrollTrigger.create({
       trigger: el, start: 'top bottom', end: 'center center',
-      onUpdate: self => setCore({ from: 'radar', to: 'sphere', fromAnchor: radar, toAnchor: anchor, t: self.progress, glow: 0.5 + self.progress * 0.6 }),
+      onUpdate: self => setCore({ from: 'scatter', to: 'sphere', fromAnchor: null, toAnchor: anchor, t: self.progress, opacity: 0.35 + self.progress * 0.65, glow: 0.5 + self.progress * 0.6 }),
     });
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -32,11 +32,7 @@ export function Closing() {
         <h2 id="lp-closing-title" className="lp-title">O próximo nível da sua empresa começa com clareza.</h2>
         <p className="lp-lead">Transforme informações em decisões. Decisões em ações. Ações em evolução.</p>
         <MagneticButton href={cta.primary.href}>{cta.primary.label}</MagneticButton>
-      </div>
-      <footer className="lp-foot">
-        <span>ICF Hub · uma plataforma iLimit baseada na metodologia ICF</span>
-        <span>Prévia em construção · dados fictícios</span>
-      </footer>
+      </div>
     </section>
   );
 }

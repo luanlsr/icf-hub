@@ -45,3 +45,32 @@ Dobras 08 a 22 seguem o roteiro do briefing (`Texto colado(8).txt` do Luan). Nes
 | 02 → 06 | O ponto recolhido tem o tamanho do núcleo; o ScrollTrigger de entrada da 06 leva `sphere` → `orbit` |
 | 06 → 07 | `radar` ancorado na órbita → `radar` ancorado no SVG do diagnóstico |
 | 07 → CTA | `radar` → `sphere` ancorada atrás do botão |
+
+## Estado da implementação (2026-12-18)
+
+As 22 dobras estão em `src/landing/sections/`, na ordem de `LandingExperience.tsx`:
+
+| Dobra | Arquivo | Movimento | Núcleo |
+|---|---|---|---|
+| 01 Hero | Hero.tsx | intro + perspectiva com scrub | scatter → sphere |
+| 02 Manifesto | Manifesto.tsx | preenchimento de texto, ponto que cobre a tela | sphere no ponto |
+| 03 Problemas | Problems.tsx | cards que se amontoam, palavra que muda | sphere → scatter → ponto |
+| 04 Solução | Solution.tsx | portal + máscara circular revelando o painel | sphere → ring (portal) |
+| 05 Ecossistema | Ecosystem.tsx | linhas SVG desenhadas, nós e os dois ambientes | ring → orbit |
+| 06 Sete dimensões | Dimensions.tsx | órbita fixada, sete passos, vira radar | orbit → radar |
+| 07 Diagnóstico | Diagnosis.tsx | radar, contador, Atual/Meta | radar |
+| 08 ICF Management | Management.tsx | scroll horizontal fixado (empilhado no celular) | radar → scatter de fundo |
+| 09 ICF Client | Client.tsx | bento com luz no cursor e expansão por Flip | fundo |
+| 10 Integrações | Integrations.tsx | caminhos com pulsos de dados (roadmap) | fundo |
+| 11 Planos de ação | ActionPlans.tsx | linha do processo + tarefas cruzando o quadro | fundo |
+| 12 Gamificação | Gamification.tsx | barra de pontos, contador, conquistas | fundo |
+| 13 ICF Coach | Coach.tsx | conversa digitada (roadmap, simulação) | fundo |
+| 14 Antes e depois | BeforeAfter.tsx | comparador arrastável (input range) | fundo |
+| 15 Implementação | Implementation.tsx | linha do tempo desenhada no scroll | fundo |
+| 16 Benefícios | Benefits.tsx | tipografia cinética em faixas opostas | fundo |
+| 17 Segmentos | Segments.tsx | abas com troca de conteúdo | fundo |
+| 18 Depoimentos | Testimonials.tsx | só aparece com depoimentos reais em `content.ts` | — |
+| 19 Oferta | Offer.tsx | cartão com faixa de luz e inclinação | fundo |
+| 20 FAQ | Faq.tsx | acordeão acessível | fundo |
+| 21 CTA final | Closing.tsx | o fundo se reúne num núcleo atrás do botão | scatter → sphere |
+| 22 Rodapé | Footer.tsx | navegação e links de privacidade (`legalLinks`) | — |

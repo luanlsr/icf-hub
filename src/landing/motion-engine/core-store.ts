@@ -3,7 +3,7 @@
 // dentro de um onUpdate do ScrollTrigger) e o canvas lê a cada quadro.
 // Isso garante uma única instância visual que atravessa a página inteira.
 
-export type CoreShape = 'scatter' | 'sphere' | 'orbit' | 'radar';
+export type CoreShape = 'scatter' | 'sphere' | 'ring' | 'orbit' | 'radar';
 
 export interface CoreState {
   /** Forma de origem e de destino da transição em curso. */

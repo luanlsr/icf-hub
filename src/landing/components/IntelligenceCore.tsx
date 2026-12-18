@@ -77,13 +77,24 @@ function shapePoint(shape: CoreShape, i: number, p: Particle, f: Frame, width: n
   }
   if (shape === 'sphere') { sphere(p, f, f.r * 0.62, time, out); return; }
 
+  if (shape === 'ring') {
+    // Portal: anel fino girando devagar, com brilho que percorre a borda.
+    const a = p.seed * TAU + time * 0.12;
+    const R = f.r * (0.94 + p.fy * 0.05);
+    out.x = f.cx + Math.cos(a) * R;
+    out.y = f.cy + Math.sin(a) * R;
+    out.light = 0.35 + 0.65 * ((Math.sin(a * 3 - time * 1.4) + 1) / 2);
+    out.size = 1;
+    return;
+  }
+
   if (shape === 'orbit') {
     const group = i % 8;
     if (group === 7) { sphere(p, f, f.r * 0.2, time, out); out.light *= 0.9; return; }
     const angle = nodeAngle(group);
     const R = f.r * 0.8;
     const nx = f.cx + Math.cos(angle) * R, ny = f.cy + Math.sin(angle) * R;
-    const isActive = group === coreState.active;
+    const isActive = group === coreState.active; // active = -1: nenhum nó em destaque
     if (((i >> 3) & 3) === 0) {
       // Pulsos de dados percorrendo a ligação núcleo → dimensão.
       const travel = (time * (isActive ? 0.32 : 0.14) + p.seed) % 1;

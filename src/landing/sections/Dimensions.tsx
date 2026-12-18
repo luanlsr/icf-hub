@@ -21,13 +21,13 @@ export function Dimensions() {
   useGSAP(() => {
     const el = root.current!;
     const orbit = el.querySelector<HTMLElement>('[data-orbit]')!;
-    const dot = document.querySelector<HTMLElement>('[data-dot]');
+    const eco = document.querySelector<HTMLElement>('[data-eco-orbit]');
     let current = 0, isRadar = false;
 
-    // Passagem do manifesto para a órbita, enquanto a seção entra na tela.
+    // A órbita do ecossistema (dobra 05) desliza até a órbita das dimensões.
     ScrollTrigger.create({
       trigger: el, start: 'top bottom', end: 'top top',
-      onUpdate: self => setCore({ from: 'sphere', fromAnchor: dot, to: 'orbit', toAnchor: orbit, t: self.progress, active: 0, glow: 0.8, opacity: 1 }),
+      onUpdate: self => setCore({ from: 'orbit', fromAnchor: eco, to: 'orbit', toAnchor: orbit, t: self.progress, active: 0, glow: 0.8, opacity: 1 }),
     });
 
     const mm = gsap.matchMedia();
