@@ -212,7 +212,8 @@ export const faq = [
 export const legalLinks = [
   { label: 'Política de privacidade', href: '/privacidade' },
   { label: 'Termos de uso', href: '/termos' },
-  { label: 'Cookies', href: '/cookies' },
+  { label: 'Política de cookies', href: '/cookies' },
+  { label: 'Seus direitos (LGPD)', href: '/lgpd' },
 ];
 
 export const footer = {
