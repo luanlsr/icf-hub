@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { controller, dpo, responseDeadlineDays, subjectRights } from '@/lib/legal';
-import { Email, LegalShell, Pending } from '../legal-shell';
+import { Email, FictitiousNote, LegalShell, Pending } from '../legal-shell';
 import { SubjectRequestForm } from './subject-request-form';
 
 export const metadata: Metadata = { title: 'Central do Titular (LGPD) | ICF Hub', description: 'Exerça seus direitos de titular de dados pessoais no ICF Hub.' };
@@ -25,5 +25,6 @@ export default function RightsPage() {
 
     <h2>Outros canais</h2>
     <p>Encarregado de dados: <strong><Pending value={dpo.name} /></strong> · <Email value={dpo.email} />. Canal de privacidade: <Email value={controller.privacyEmail} />. Se não estiver satisfeito com a resposta, você pode peticionar à <a href="https://www.gov.br/anpd" target="_blank" rel="noreferrer">Autoridade Nacional de Proteção de Dados (ANPD)</a>.</p>
+    <FictitiousNote />
   </LegalShell>;
 }

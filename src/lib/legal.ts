@@ -3,27 +3,29 @@
 // o aceite no login e a área de governança leem daqui. Ao mudar um texto que exija
 // novo aceite, suba a versão do documento: o aceite anterior deixa de valer.
 //
-// Campos marcados com PENDING são dados da empresa que só a iLimit pode informar.
-// Enquanto houver algum, as páginas mostram um aviso de "documento em revisão".
-
-export const PENDING = '[A PREENCHER]';
+// Os dados da empresa e do encarregado abaixo são FICTÍCIOS, por decisão do Luan
+// (2026-12-19), até a iLimit informar os oficiais. Enquanto `fictitiousData` for true,
+// as páginas mostram, logo abaixo de cada trecho com esses dados, um aviso de que são
+// fictícios. Ao preencher os dados reais, troque os valores e mude para false.
+export const fictitiousData = true;
+export const fictitiousNotice = 'Dados de identificação fictícios, usados apenas nesta versão de demonstração. Serão substituídos pelos dados oficiais da iLimit.';
 
 export const controller = {
   brand: 'iLimit',
   product: 'ICF Hub',
-  legalName: PENDING, // razão social
-  cnpj: PENDING,
-  address: PENDING, // endereço completo da sede
-  privacyEmail: PENDING, // e-mail do canal de privacidade, ex.: privacidade@dominio
-  supportEmail: PENDING,
-  forum: PENDING, // comarca do foro, ex.: São Paulo/SP
+  legalName: 'iLimit Gestão Empresarial Ltda.', // razão social (fictícia)
+  cnpj: '00.000.000/0000-00', // fictício
+  address: 'Av. Exemplo, 1000, sala 100, Centro, Cuiabá/MT, CEP 00000-000', // fictício
+  privacyEmail: 'privacidade@icfhub.example', // fictício (domínio reservado .example)
+  supportEmail: 'suporte@icfhub.example', // fictício
+  forum: 'Cuiabá/MT', // fictício
   site: 'https://icf-hub-eight.vercel.app',
 };
 
 // Encarregado pelo tratamento de dados pessoais (art. 41 da LGPD; Res. CD/ANPD nº 18/2024).
 export const dpo = {
-  name: PENDING,
-  email: PENDING,
+  name: 'Marina Exemplo', // fictícia
+  email: 'encarregado@icfhub.example', // fictício
   // Agente de pequeno porte pode dispensar a indicação (Res. CD/ANPD nº 2/2022, art. 11),
   // mas precisa manter um canal de comunicação com o titular.
   note: 'Pessoa natural ou jurídica indicada pela iLimit para atuar como canal de comunicação com os titulares e com a ANPD.',
@@ -36,8 +38,6 @@ export const legalDocuments: Record<LegalDocument, { title: string; path: string
   cookies: { title: 'Política de Cookies', path: '/cookies', version: '1.0', updatedAt: '2026-12-18' },
 };
 export const rightsPage = { title: 'Central do Titular (LGPD)', path: '/lgpd' };
-
-export const hasPendingFields = [controller.legalName, controller.cnpj, controller.address, controller.privacyEmail, controller.forum, dpo.name, dpo.email].includes(PENDING);
 
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));

@@ -12,6 +12,7 @@
 .legal-intro{color:#c3cbd8;font-size:17px;max-width:48rem;margin:0}
 .legal-meta{color:#94a2b6;font-size:13px;margin:16px 0 0}
 .legal-pending{margin:20px 0 0;padding:12px 14px;border:1px solid rgba(217,173,63,.3);border-radius:12px;background:rgba(217,173,63,.08);color:#e8d6a3;font-size:13px}
+.legal-fictitious{margin:6px 0 0!important;color:#e8d6a3!important;font-size:12px;font-style:italic}
 .legal-mark{background:rgba(217,173,63,.2);color:#f2c85d;border-radius:4px;padding:0 4px}
 .legal-article{margin-top:28px}
 .legal-article h2{font-size:21px;letter-spacing:-.02em;margin:40px 0 10px;scroll-margin-top:90px}

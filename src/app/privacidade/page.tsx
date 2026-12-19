@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { controller, dpo, legalBases, processingActivities, processors, responseDeadlineDays, rightsPage, subjectRights } from '@/lib/legal';
-import { Email, LegalShell, Pending } from '../legal-shell';
+import { Email, FictitiousNote, LegalShell, Pending } from '../legal-shell';
 
 export const metadata: Metadata = { title: 'Política de Privacidade | ICF Hub', description: 'Como o ICF Hub, da iLimit, trata dados pessoais conforme a LGPD.' };
 
@@ -9,6 +9,7 @@ export default function PrivacyPage() {
   return <LegalShell document="privacy" title="Política de Privacidade" intro="Esta política explica, em linguagem direta, quais dados pessoais o ICF Hub trata, para quê, com qual base legal, por quanto tempo, com quem compartilha e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, LGPD).">
     <h2 id="quem-somos">1. Quem é responsável pelos seus dados</h2>
     <p>O ICF Hub é uma plataforma da <strong>{controller.brand}</strong>, razão social <Pending value={controller.legalName} />, CNPJ <Pending value={controller.cnpj} />, com sede em <Pending value={controller.address} />.</p>
+    <FictitiousNote />
     <p>A iLimit atua em dois papéis, e isso muda quem responde por cada dado:</p>
     <ul>
       <li><strong>Controladora</strong> (art. 5º, VI) dos dados de cadastro, acesso, segurança, faturamento, suporte e comunicações comerciais. Aqui a iLimit decide como os dados são tratados.</li>
@@ -17,6 +18,7 @@ export default function PrivacyPage() {
 
     <h2 id="encarregado">2. Encarregado pelo tratamento de dados (DPO)</h2>
     <p>{dpo.note} Fale com o encarregado: <strong><Pending value={dpo.name} /></strong>, e-mail <Email value={dpo.email} />. Você também pode usar a <Link href={rightsPage.path}>{rightsPage.title}</Link>.</p>
+    <FictitiousNote />
 
     <h2 id="dados">3. Quais dados tratamos, para quê e com qual base legal</h2>
     <p>Tratamos apenas os dados necessários para cada finalidade (princípios da finalidade, adequação e necessidade, art. 6º). O ICF Hub não foi feito para tratar dados pessoais sensíveis (art. 5º, II) nem dados de crianças e adolescentes. Não insira esse tipo de dado na plataforma.</p>
@@ -59,6 +61,7 @@ export default function PrivacyPage() {
     <p>Você pode, gratuitamente, a qualquer momento:</p>
     <ul>{subjectRights.map(item => <li key={item.id}>{item.label} <small>({item.article})</small></li>)}</ul>
     <p>Faça seu pedido na <Link href={rightsPage.path}>{rightsPage.title}</Link>, pela área <em>Privacidade e governança</em> dentro da plataforma, ou pelo e-mail <Email value={controller.privacyEmail} />. Podemos pedir informações para confirmar a sua identidade, para proteger você. Respondemos em até {responseDeadlineDays} dias. Se o pedido for sobre dados que a sua empresa inseriu, nós o encaminhamos a ela. Você também pode peticionar à Autoridade Nacional de Proteção de Dados (ANPD) em <a href="https://www.gov.br/anpd" rel="noreferrer" target="_blank">gov.br/anpd</a>.</p>
+    <FictitiousNote />
 
     <h2 id="consentimento">9. Consentimento e como revogá-lo</h2>
     <p>Quando a base legal é o consentimento, como cookies não necessários e comunicações de marketing, ele é opcional e você pode revogá-lo a qualquer momento, pelo mesmo caminho em que deu: o link <em>Preferências de cookies</em> no rodapé, o link de descadastro nos e-mails ou a área <em>Privacidade e governança</em>. A revogação não afeta o que foi feito antes dela. Não consentir não impede o uso do serviço contratado.</p>

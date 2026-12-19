@@ -20,13 +20,13 @@ Lei nº 13.709/2018 (LGPD). Este diretório reúne o que o sistema já faz, o qu
 | Incidentes | art. 48 | já existia: Incidentes (prazo de 3 dias úteis, ver `INCIDENTES.md`) |
 | Trilha de auditoria | art. 37, 46 | já existia: Auditoria |
 
-Dados oficiais da empresa ficam em um só lugar: `controller` e `dpo` em `src/lib/legal.ts`. Enquanto algum campo estiver `[A PREENCHER]`, as páginas mostram o aviso "Documento em revisão".
+Dados da empresa ficam em um só lugar: `controller` e `dpo` em `src/lib/legal.ts`. Hoje são **fictícios** (decisão do Luan em 2026-12-19) e `fictitiousData = true` faz as páginas exibirem, logo abaixo de cada trecho com esses dados, o aviso de que são fictícios. Ao receber os dados oficiais, troque os valores e mude para `false`.
 
 Ao alterar um texto que exija nova ciência, suba `version` e `updatedAt` em `legalDocuments`: o aceite anterior deixa de valer e a política de cookies volta a pedir escolha.
 
 ## Pendências da iLimit (bloqueiam a publicação definitiva)
 
-1. Razão social, CNPJ, endereço, e-mail de privacidade, e-mail de suporte e foro.
+1. Substituir os dados fictícios por: razão social, CNPJ, endereço, e-mail de privacidade, e-mail de suporte e foro.
 2. Encarregado (DPO): nome e e-mail. Agente de pequeno porte pode dispensar a indicação (Res. CD/ANPD nº 2/2022), mas precisa manter um canal com o titular.
 3. Validar com o jurídico as retenções da tabela (`ROPA.md`) e os textos das três políticas.
 4. Confirmar o compromisso "dados de clientes não são usados para treinar modelos de terceiros" quando o ICF Coach usar IA real.

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { controller, dpo, formatDate, hasPendingFields, legalDocuments, PENDING, rightsPage, type LegalDocument } from '@/lib/legal';
+import { controller, dpo, fictitiousData, fictitiousNotice, formatDate, legalDocuments, rightsPage, type LegalDocument } from '@/lib/legal';
 import { CookiePreferencesLink } from './cookie-consent';
 import './legal.css';
 
@@ -18,21 +18,27 @@ export function LegalShell({ document, title, intro, children }: { document?: Le
       <h1>{title}</h1>
       <p className="legal-intro">{intro}</p>
       {meta && <p className="legal-meta">Versão {meta.version} · Atualizada em {formatDate(meta.updatedAt)}</p>}
-      {hasPendingFields && <p className="legal-pending" role="note">Documento em revisão: os campos marcados como {PENDING} serão preenchidos com os dados oficiais da iLimit antes da publicação definitiva.</p>}
       <article className="legal-article">{children}</article>
     </main>
     <footer className="legal-footer">
       <p>{controller.product} · {controller.brand} · <Pending value={controller.legalName} /> · CNPJ <Pending value={controller.cnpj} /></p>
       <p>Encarregado de dados: <Pending value={dpo.name} /> · <Email value={dpo.email} /></p>
+      <FictitiousNote />
       <p className="legal-footer-links">{nav.map(item => <Link key={item.path} href={item.path}>{item.title}</Link>)}<CookiePreferencesLink /></p>
     </footer>
   </div>;
 }
 
+// Dado da empresa. Enquanto os dados forem fictícios, ganha destaque visual.
 export function Pending({ value }: { value: string }) {
-  return value === PENDING ? <mark className="legal-mark">{value}</mark> : <>{value}</>;
+  return fictitiousData ? <mark className="legal-mark" title="Dado fictício">{value}</mark> : <>{value}</>;
 }
 
 export function Email({ value }: { value: string }) {
-  return value === PENDING ? <Pending value={value} /> : <a href={`mailto:${value}`}>{value}</a>;
+  return fictitiousData ? <Pending value={value} /> : <a href={`mailto:${value}`}>{value}</a>;
+}
+
+// Aviso exibido logo abaixo de cada trecho com dados de identificação fictícios.
+export function FictitiousNote() {
+  return fictitiousData ? <p className="legal-fictitious" role="note">{fictitiousNotice}</p> : null;
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { controller } from '@/lib/legal';
-import { Email, LegalShell, Pending } from '../legal-shell';
+import { Email, FictitiousNote, LegalShell, Pending } from '../legal-shell';
 
 export const metadata: Metadata = { title: 'Termos de Uso | ICF Hub', description: 'Condições de uso da plataforma ICF Hub, da iLimit.' };
 
@@ -9,6 +9,7 @@ export default function TermsPage() {
   return <LegalShell document="terms" title="Termos de Uso" intro="Estes termos regulam o uso do ICF Hub. Ao acessar a plataforma você declara que leu e concorda com eles. O contrato comercial firmado entre a iLimit e a sua empresa prevalece sobre estes termos no que for diferente.">
     <h2>1. Partes e definições</h2>
     <p>O ICF Hub é oferecido pela <strong>{controller.brand}</strong> (<Pending value={controller.legalName} />, CNPJ <Pending value={controller.cnpj} />). <strong>Cliente</strong> é a empresa que contrata a plataforma. <strong>Usuário</strong> é a pessoa autorizada pelo Cliente ou pela iLimit a acessar o ICF Hub. <strong>ICF</strong> é a metodologia de diagnóstico e gestão da iLimit.</p>
+    <FictitiousNote />
 
     <h2>2. O serviço</h2>
     <p>O ICF Hub reúne diagnóstico empresarial pela metodologia ICF, indicadores, metas, planos de ação, evidências, gamificação e recursos de apoio à decisão. Pontuações, rankings, XP e recomendações são instrumentos de gestão e não constituem garantia de resultado, nem consultoria jurídica, contábil ou financeira.</p>
@@ -51,8 +52,10 @@ export default function TermsPage() {
 
     <h2>11. Lei e foro</h2>
     <p>Aplica-se a lei brasileira. Fica eleito o foro da comarca de <Pending value={controller.forum} />, salvo disposição legal em contrário.</p>
+    <FictitiousNote />
 
     <h2>12. Contato</h2>
     <p>Dúvidas sobre estes termos: <Email value={controller.supportEmail} />. Sobre privacidade: <Email value={controller.privacyEmail} />.</p>
+    <FictitiousNote />
   </LegalShell>;
 }
