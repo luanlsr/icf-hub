@@ -1,7 +1,6 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP, ScrollTrigger } from '../motion-engine/gsap';
-import { countTo } from '../motion-engine/presets';
 import { coreState, setCore } from '../motion-engine/core-store';
 import { diagnosis, dimensions } from '../content';
 
@@ -9,6 +8,10 @@ import { diagnosis, dimensions } from '../content';
 // O radar de partículas desce da dobra 06 e se assenta aqui; o SVG acrescenta
 // eixos, rótulos e a área da meta. Valores fictícios, identificados na tela.
 const goal = [0.82, 0.7, 0.66, 0.74, 0.78, 0.68, 0.64];
+const current = [...coreState.values];
+// Pontuação geral fictícia = média das sete dimensões (49 hoje, 72 na meta).
+const score = (values: number[]) => Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100);
+const SWITCH_AT = 0.45; // ponto do scroll fixado em que a camada passa de Atual para Meta
 
 function polygon(values: number[], r: number) {
   return values.map((v, i) => {
@@ -20,6 +23,24 @@ function polygon(values: number[], r: number) {
 export function Diagnosis() {
   const root = useRef<HTMLElement>(null);
   const [showGoal, setShowGoal] = useState(false);
+  // Um único contador para a entrada e para as trocas Atual/Meta: cada tween
+  // novo sobrescreve o anterior, então o número sempre termina no valor da camada.
+  const counter = useRef({ v: score(current) });
+  const target = useRef(score(current));
+  const writeScore = () => {
+    const el = root.current?.querySelector('[data-score]');
+    if (el) el.textContent = String(Math.round(counter.current.v));
+  };
+
+  // Troca de camada (por clique ou scroll): o número conta até o novo valor e
+  // o radar de partículas muda de forma junto com o polígono da meta.
+  useEffect(() => {
+    target.current = score(showGoal ? goal : current);
+    setCore({ values: showGoal ? goal : current });
+    if (counter.current.v === target.current) return;
+    gsap.to(counter.current, { v: target.current, duration: 0.8, ease: 'power3.out', overwrite: true, onUpdate: writeScore });
+  }, [showGoal]);
+  useEffect(() => () => { gsap.killTweensOf(counter.current); }, []);
 
   useGSAP(() => {
     const el = root.current!;
@@ -31,10 +52,17 @@ export function Diagnosis() {
     });
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // Seção fixada: rolar troca Atual → Meta (e volta ao subir). O clique
+      // continua livre; o scroll só reaplica a camada ao cruzar o ponto de troca.
+      let side = false;
+      ScrollTrigger.create({
+        trigger: el, start: 'top top', end: '+=120%', pin: true, anticipatePin: 1,
+        onUpdate: self => { const next = self.progress >= SWITCH_AT; if (next !== side) { side = next; setShowGoal(next); } },
+      });
       const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 55%', once: true } });
       tl.from(el.querySelectorAll('[data-axis]'), { attr: { x2: 0, y2: 0 }, duration: 0.8, stagger: 0.05, ease: 'power3.out' })
         .from(el.querySelectorAll('[data-radar-label]'), { opacity: 0, y: 8, stagger: 0.05, duration: 0.5 }, 0.3)
-        .add(countTo(el.querySelector('[data-score]')!, 49), 0.2)
+        .fromTo(counter.current, { v: 0 }, { v: () => target.current, duration: 1.4, ease: 'power2.out', overwrite: true, onUpdate: writeScore, immediateRender: false }, 0.2)
         .from(el.querySelectorAll('[data-diag-copy] > *'), { y: 26, opacity: 0, stagger: 0.08, duration: 0.7, ease: 'expo.out' }, 0);
     });
     return () => mm.revert();
@@ -48,8 +76,8 @@ export function Diagnosis() {
         <h2 id="lp-diag-title" className="lp-title">{diagnosis.title}</h2>
         <p className="lp-lead">{diagnosis.lead}</p>
         <div className="lp-diag-score">
-          <small>Maturidade empresarial</small>
-          <strong><span data-score>49</span><em>/100</em></strong>
+          <small>Maturidade empresarial · {showGoal ? 'meta' : 'hoje'}</small>
+          <strong aria-live="polite"><span data-score>{score(current)}</span><em>/100</em></strong>
           <div className="lp-toggle" role="group" aria-label="Camada do gráfico">
             <button type="button" aria-pressed={!showGoal} onClick={() => setShowGoal(false)}>Atual</button>
             <button type="button" aria-pressed={showGoal} onClick={() => setShowGoal(true)}>Meta</button>
