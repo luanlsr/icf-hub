@@ -1,3 +1,5 @@
+import '../hub-motion.css';
+import '../hub-studio.css';
 import type { Metadata } from 'next';
 import { accountApiConfig } from '@/lib/access-api';
 import { HubAccount } from '../hub-account';

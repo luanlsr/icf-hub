@@ -1,4 +1,6 @@
 'use client';
+import '../hub-motion.css';
+import '../hub-studio.css';
 import {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowUpRight,CheckCircle2,RefreshCw,Sparkles} from 'lucide-react';
 import {MotionControl,MotionSurface,MotionSystem} from '../hub-motion';

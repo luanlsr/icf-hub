@@ -150,16 +150,17 @@ export function IntelligenceCore() {
     const reduced = prefersReducedMotion();
     const small = window.matchMedia('(max-width: 760px)').matches;
     let width = window.innerWidth, height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    const particles = createParticles(small ? 280 : 560, width, height);
+    let dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75);
+    const particles = createParticles(small ? 180 : 560, width, height);
     const a: Point = { x: 0, y: 0, light: 0, size: 1 };
     const b: Point = { x: 0, y: 0, light: 0, size: 1 };
     let frame = 0, running = true;
+    let lastDraw = -Infinity;
     const start = performance.now();
 
     const resize = () => {
       width = window.innerWidth; height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.75);
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
       if (reduced) draw(0);
@@ -221,7 +222,10 @@ export function IntelligenceCore() {
 
     const loop = (now: number) => {
       if (!running) return;
-      draw((now - start) / 1000);
+      if (!small || now - lastDraw >= 32) {
+        draw((now - start) / 1000);
+        lastDraw = now;
+      }
       frame = requestAnimationFrame(loop);
     };
 

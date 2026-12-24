@@ -1,14 +1,13 @@
 'use client';
 import { useRef } from 'react';
 import { gsap, useGSAP, ScrollTrigger } from '../motion-engine/gsap';
-import { splitReveal } from '../motion-engine/presets';
 import { duration, ease, scrub, stagger } from '../motion-engine/tokens';
 import { setCore } from '../motion-engine/core-store';
 import { cta, hero } from '../content';
 import { HeroDashboard } from '../components/HeroDashboard';
 import { MagneticButton } from '../components/MagneticButton';
 
-// DOBRA 01 — Cinematic Reveal + Text Split + Dashboard Parallax.
+// DOBRA 01 — Entrada e paralaxe do painel em telas maiores.
 // Núcleo: dados dispersos, levemente atraídos pelo painel (o produto "puxa" os dados).
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -22,23 +21,16 @@ export function Hero() {
     // O estado de repouso do núcleo vale com ou sem movimento.
     setCore({ from: 'scatter', to: 'sphere', t: 0.1, fromAnchor: null, toAnchor: anchor, glow: 0.35, opacity: 1 });
 
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
       // Inclina��o de repouso: o intro parte de uma inclina��o maior e assenta aqui.
       gsap.set(dash, { rotateX: 18, rotateY: -6, transformOrigin: '50% 0%' });
       const intro = gsap.timeline({ defaults: { ease: ease.enter } });
       intro
         .from('[data-hero-glow]', { opacity: 0, scale: 0.85, duration: duration.section }, 0)
-        .from('.lp-nav', { y: -24, opacity: 0, duration: duration.text }, 0.1)
-        .from('[data-hero-overline]', { y: 16, opacity: 0, duration: duration.text }, 0.2)
-        .add(splitReveal(el.querySelector('[data-hero-title]')!), 0.2)
-        .from('[data-hero-lead]', { y: 20, opacity: 0, duration: duration.text }, 0.55)
         .from(dash, { rotateX: 42, y: 140, opacity: 0, duration: duration.cinematic, ease: 'expo.out' }, 0.6)
         .from(dash.querySelectorAll('[data-dash-item]'), { y: 26, opacity: 0, duration: duration.text, stagger: stagger.base }, 0.8)
         .from(dash.querySelectorAll('[data-bar]'), { scaleX: 0, transformOrigin: 'left center', duration: duration.image, stagger: stagger.tight }, 0.95)
-        .from(dash.querySelector('[data-ring]'), { strokeDasharray: '0 100', duration: duration.cinematic }, 0.95)
-        .from(dash.querySelector('[data-line]'), { strokeDashoffset: 1, strokeDasharray: 1, duration: duration.cinematic }, 1)
-        .from(dash.querySelectorAll('[data-float]'), { y: 40, opacity: 0, scale: 0.92, duration: duration.image, stagger: stagger.loose }, 1.1)
-        .from('[data-hero-cta] > *', { y: 18, opacity: 0, duration: duration.text, stagger: stagger.base }, 1.0);
+        .from(dash.querySelectorAll('[data-float]'), { y: 40, opacity: 0, scale: 0.92, duration: duration.image, stagger: stagger.loose }, 1.1);
 
       // Rolagem: o painel perde a inclinação, aproxima-se e se separa em camadas.
       const scroll = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: scrub.base } });
@@ -65,10 +57,10 @@ export function Hero() {
     <header ref={root} className="lp-hero" id="inicio">
       <div className="lp-hero-glow" data-hero-glow aria-hidden="true" />
       <div className="lp-hero-copy" data-hero-copy>
-        <p className="lp-overline" data-hero-overline>{hero.overline}</p>
-        <h1 className="lp-display" data-hero-title>{hero.title} <span className="lp-gold-text">{hero.titleAccent}</span></h1>
-        <p className="lp-lead" data-hero-lead>{hero.lead}</p>
-        <div className="lp-hero-cta" data-hero-cta>
+        <p className="lp-overline">{hero.overline}</p>
+        <h1 className="lp-display">{hero.title} <span className="lp-gold-text">{hero.titleAccent}</span></h1>
+        <p className="lp-lead">{hero.lead}</p>
+        <div className="lp-hero-cta">
           <MagneticButton href={cta.primary.href}>{cta.primary.label}</MagneticButton>
           <MagneticButton href={cta.secondary.href} variant="ghost">{cta.secondary.label}</MagneticButton>
         </div>

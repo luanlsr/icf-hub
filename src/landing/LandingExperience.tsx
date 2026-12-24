@@ -1,7 +1,4 @@
-'use client';
-import { useEffect } from 'react';
-import { ScrollTrigger } from './motion-engine/gsap';
-import { startSmoothScroll } from './motion-engine/smooth-scroll';
+import { LandingMotion } from './motion-engine/LandingMotion';
 import { IntelligenceCore } from './components/IntelligenceCore';
 import { Hero } from './sections/Hero';
 import { Manifesto } from './sections/Manifesto';
@@ -32,17 +29,10 @@ import './design-system/landing.css';
 // A ordem das seções importa: cada uma lê âncoras das anteriores para manter
 // o Intelligence Core contínuo.
 export function LandingExperience() {
-  useEffect(() => {
-    const stop = startSmoothScroll();
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh);
-    window.addEventListener('load', refresh);
-    return () => { stop(); window.removeEventListener('load', refresh); };
-  }, []);
-
   return (
     <div className="lp">
-      <a className="lp-skip" href="#dimensoes">Pular para a metodologia</a>
+      <a className="lp-skip" href="#lp-main">Pular para o conteúdo</a>
+      <LandingMotion />
       <IntelligenceCore />
       <nav className="lp-nav" aria-label="Principal">
         <a className="lp-brand" href="#inicio"><img src="/icons/ilimit.svg" width="24" height="26" alt="" />ICF Hub</a>
@@ -54,7 +44,7 @@ export function LandingExperience() {
           <a className="lp-nav-cta" href={cta.primary.href}>{cta.primary.label}</a>
         </div>
       </nav>
-      <main className="lp-main">
+      <main className="lp-main" id="lp-main" tabIndex={-1}>
         <Hero />
         <Manifesto />
         <Problems />

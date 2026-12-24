@@ -92,7 +92,8 @@ export function Problems() {
           );
         })}
       </ul>
-      <p className="lp-morph" data-morph aria-label={problems.morph.join(', ')}>
+      <p className="lp-visually-hidden">{problems.morph.join(', ')}</p>
+      <p className="lp-morph" data-morph aria-hidden="true">
         {problems.morph.map(word => <span key={word} data-morph-word aria-hidden="true">{word}</span>)}
       </p>
       <span className="lp-problem-point" data-problem-point aria-hidden="true" />
