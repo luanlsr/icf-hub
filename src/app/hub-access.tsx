@@ -4,7 +4,7 @@ import { AccessApiError } from '@/lib/access-api';
 import type { BusinessUnit } from './hub-company-setup';
 
 export type AccessRole = 'Administrador' | 'Gestor' | 'Analista' | 'Visualizador';
-export type AccessMember = { id: string; name: string; email: string; role: AccessRole; unitIds: string[]; status: 'Ativa' | 'Suspensa' | 'Revogada' };
+export type AccessMember = { id: string; name: string; email: string; role: AccessRole; unitIds: string[]; status: 'Ativa' | 'Suspensa' | 'Revogada'; isOwner?: boolean };
 export type AccessInvite = { id: string; email: string; role: AccessRole; unitIds: string[]; expiresAt: string; status: 'Pendente' | 'Aceito' | 'Revogado' | 'Expirado'; revocationReason?: string };
 export type SupportGrant = { id: string; scope: string; reason: string; expiresAt: string; status: 'Ativo' | 'Revogado' | 'Expirado' };
 
@@ -12,13 +12,14 @@ const roles: AccessRole[] = ['Administrador', 'Gestor', 'Analista', 'Visualizado
 const today = () => new Date().toISOString().slice(0, 10);
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= today();
 
-export function AccessWorkspace({ units, members, invites, grants, onInvite, onToggleMember, onGrant, onRevokeGrant, onRevokeInvite, invitationUrl, accountId, onSessionExpired }: {
+export function AccessWorkspace({ units, members, invites, grants, onInvite, onToggleMember, onRemoveMember, onGrant, onRevokeGrant, onRevokeInvite, invitationUrl, accountId, onSessionExpired }: {
   units: BusinessUnit[];
   members: AccessMember[];
   invites: AccessInvite[];
   grants: SupportGrant[];
   onInvite: (invite: Omit<AccessInvite, 'id' | 'status'>) => void | Promise<void>;
   onToggleMember: (id: string) => void | Promise<void>;
+  onRemoveMember?: (id: string) => Promise<void>;
   onGrant: (grant: Omit<SupportGrant, 'id' | 'status'>) => void | Promise<void>;
   onRevokeGrant: (id: string) => void | Promise<void>;
   onRevokeInvite?: (id: string, reason: string) => void | Promise<void>;
@@ -32,6 +33,7 @@ export function AccessWorkspace({ units, members, invites, grants, onInvite, onT
   const [shareLink, setShareLink] = useState<{ id: string; url: string } | null>(null);
   const [form, setForm] = useState<'invite' | 'support'>('invite');
   const [revokingInvite, setRevokingInvite] = useState<string | null>(null);
+  const [removingMember, setRemovingMember] = useState<string | null>(null);
   async function perform(operation: () => void | Promise<void>, success: string) {
     if (pending) return false;
     setPending(true);
@@ -110,7 +112,29 @@ export function AccessWorkspace({ units, members, invites, grants, onInvite, onT
     </section>
     <div className="access-grid">
       <section className="insight-panel"><header className="insight-heading"><div><h2>Equipe da empresa</h2><p>Role e escopo visíveis antes da confirmação.</p></div><UserRound size={20} aria-hidden="true" /></header>
-        <ul className="access-list">{members.map(member => <li key={member.id}><span className="access-avatar"><UserRound size={16} /></span><div><strong>{member.name}</strong><small>{member.email} · {member.role}</small><small>{member.unitIds.map(id => units.find(unit => unit.id === id)?.name).filter(Boolean).join(' · ')}</small></div><span className="pill">{member.status}</span>{member.id !== accountId && member.status !== 'Revogada' && <button type="button" className="secondary-button" disabled={pending} onClick={() => void perform(() => onToggleMember(member.id), 'Status de acesso atualizado.')}>{member.status === 'Ativa' ? <><UserRoundX size={14} /> Suspender</> : <><Check size={14} /> Reativar</>}</button>}</li>)}</ul>
+        <ul className="access-list">{members.map(member => <li key={member.id}>
+          <span className="access-avatar"><UserRound size={16} /></span>
+          <div>
+            <strong>{member.name}</strong>
+            <small>{member.email} · {member.isOwner ? 'Proprietário' : member.role}</small>
+            <small>{member.unitIds.map(id => units.find(unit => unit.id === id)?.name).filter(Boolean).join(' · ')}</small>
+          </div>
+          <span className="pill">{member.status}</span>
+          {member.id !== accountId && !member.isOwner && member.status !== 'Revogada' && <div className="account-actions">
+            {removingMember === member.id && onRemoveMember ? <>
+              <button type="button" className="secondary-button" disabled={pending}
+                onClick={async () => { if (await perform(() => onRemoveMember(member.id), 'Acesso revogado.')) setRemovingMember(null); }}>
+                Confirmar remoção
+              </button>
+              <button type="button" className="secondary-button" disabled={pending} onClick={() => setRemovingMember(null)}>Cancelar</button>
+            </> : <>
+              <button type="button" className="secondary-button" disabled={pending} onClick={() => void perform(() => onToggleMember(member.id), 'Status de acesso atualizado.')}>
+                {member.status === 'Ativa' ? <><UserRoundX size={14} /> Suspender</> : <><Check size={14} /> Reativar</>}
+              </button>
+              {onRemoveMember && <button type="button" className="secondary-button" disabled={pending} onClick={() => setRemovingMember(member.id)}>Remover acesso</button>}
+            </>}
+          </div>}
+        </li>)}</ul>
         <details className="access-editor" open><summary><MailPlus size={15} /> Convidar usuário</summary><form className="data-form" aria-label="Convidar usuário" onSubmit={submitInvite}><label>E-mail<input name="email" type="email" placeholder="pessoa@empresa.com" required /></label><label>Role<select name="role" defaultValue="Analista">{roles.map(role => <option key={role}>{role}</option>)}</select></label><fieldset><legend>Filiais autorizadas</legend>{units.map(unit => <label className="access-check" key={unit.id}><input name="unitIds" type="checkbox" value={unit.id} defaultChecked={unit.id === 'headquarters'} />{unit.name}</label>)}</fieldset><label>Validade do convite<input name="expiresAt" type="date" min={today()} required /></label><button className="primary-button" type="submit" disabled={pending}>Criar convite</button></form></details>
         <ul className="access-invites">{invites.map(invite => <li key={invite.id}><Clock3 size={15} /><span><strong>{invite.email}</strong><small>{invite.role} · expira em {invite.expiresAt}</small>{invite.revocationReason && <small>Motivo: {invite.revocationReason}</small>}</span><em>{invite.status}</em>{invite.status === 'Pendente' && invitationUrl && <button type="button" className="secondary-button" onClick={() => void shareInvitation(invite.id)}>Copiar link</button>}{invite.status === 'Pendente' && onRevokeInvite && <>{revokingInvite === invite.id ? <form className="invite-revoke-form" onSubmit={event => submitRevoke(event, invite.id)}><label>Justificativa<input name="reason" maxLength={1000} required autoFocus /></label><button className="secondary-button" type="submit" disabled={pending}>Confirmar</button><button className="secondary-button" type="button" onClick={() => setRevokingInvite(null)}>Cancelar</button></form> : <button type="button" className="secondary-button" onClick={() => setRevokingInvite(invite.id)}>Revogar</button>}</>}</li>)}</ul>
         {shareLink && invites.some(item => item.id === shareLink.id && item.status === 'Pendente') && <label className="account-share-link">Link do convite<input readOnly value={shareLink.url} onFocus={event => event.currentTarget.select()} /></label>}

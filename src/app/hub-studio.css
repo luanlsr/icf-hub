@@ -83,13 +83,12 @@
 .crm-workspace>.hub-shortcut { justify-self:start; }
 .studio-controls input { max-width:min(100%,185px); }
 .dimension-activity { margin:0 0 16px; }
-.dimension-stems { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-top:12px; }
-.dimension-stems button { display:grid; justify-items:center; align-content:end; gap:4px; font:inherit; font-size:.68rem; color:#d3d6ec; border:1px solid transparent; background:transparent; border-radius:7px; padding:4px; overflow-wrap:anywhere; }
+.dimension-stems { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 82px),1fr)); gap:4px; margin-top:12px; }
+.dimension-stems button { display:grid; grid-template-rows:82px minmax(2.5em, auto) auto; min-width:0; justify-items:center; gap:4px; font:inherit; font-size:.68rem; color:#d3d6ec; border:1px solid transparent; background:transparent; border-radius:7px; padding:4px; overflow-wrap:anywhere; }
 .dimension-stems button:hover,.dimension-stems button:focus-visible { border-color:var(--glass-border); background:#a9abef10; }
 .stem-plot { height:82px; display:flex; flex-direction:column-reverse; align-items:center; justify-content:flex-start; gap:2px; width:100%; border-bottom:1px solid var(--glass-border); }
 .stem-plot i { width:5px; min-height:2px; border-radius:4px; }
 .stem-plot b { font-size:.75rem; }
-@media(max-width:600px) { .dimension-stems { grid-template-columns:repeat(auto-fit,minmax(66px,1fr)); } }
 .hub-nav-link[aria-current=page] .hub-nav-icon { box-shadow:0 0 14px #edc55224; }
 .access-workspace { display:grid; gap:14px; }
 .access-summary .insight-heading>svg { color:var(--gold-bright); }
@@ -220,4 +219,18 @@ dialog:modal { overscroll-behavior:contain; width:min(540px,calc(100% - 28px)); 
 .operation-record-dialog::backdrop { overflow:hidden; overscroll-behavior:contain; }
 .operation-record-dialog .detail-dialog > form:first-child { justify-self:end; }
 .operation-record-dialog .detail-history p { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+.work-card-edit { justify-self:start; min-height:30px; padding:4px 10px; }
+.work-record-editor { display:grid; gap:8px; margin-block:8px; }
+.work-record-editor > button { justify-self:start; }
+.work-record-editor .operations-form { min-width:0; margin-top:0; }
+.detail-checklist .work-record-editor .data-form label { display:block; }
+.work-project-task + .work-project-task { border-top:1px solid var(--glass-border); padding-top:8px; }
+.work-editor-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.work-editor-actions > button { margin-top:0; }
+.work-change-history h2 { margin:0; font-size:1rem; }
+.work-change-history ol { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.work-change-history li { display:grid; gap:3px; padding-block:8px; border-block-start:1px solid var(--glass-border); }
+.work-change-history small { overflow-wrap:anywhere; }
+.work-change-history del { color:var(--muted); }
+.work-change-history ins { color:var(--text); }
 @media(prefers-reduced-motion:reduce) { .operations-tabs button,.lead-card,.work-card,.automation-card { transition:none; } }

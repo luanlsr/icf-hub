@@ -1,6 +1,6 @@
 # Story 1.1: Inicializar o workspace do ICF Hub
 
-Status: in-progress
+Status: review
 
 ## Story
 
@@ -23,7 +23,7 @@ So that as próximas capacidades possam ser implementadas em uma base consistent
   - [x] Conferir scripts de desenvolvimento, lint e build existentes.
   - [x] Confirmar que os mocks são explicitamente fictícios e não contêm dados de clientes.
 - [ ] Executar as validações disponíveis e registrar o resultado. (AC: 3)
-  - [ ] Executar `npm run lint` — instalação local ainda acusa `estraverse` ausente.
+  - [x] Executar `npm run lint` — concluído com 0 erros e 25 avisos existentes de estilo, imagens e hooks.
   - [x] Executar `npm run build` — concluído com sucesso; Next exibiu aviso sobre o binário SWC local.
 
 ## Dev Notes
@@ -44,16 +44,21 @@ So that as próximas capacidades possam ser implementadas em uma base consistent
 
 ### Completion Notes
 
-O workspace foi preparado como frontend-first. O build de produção concluiu com sucesso. O lint ainda depende de uma reinstalação limpa das dependências, pois o `node_modules` local acusa o módulo `estraverse` ausente. Nenhuma dependência nova foi adicionada.
+O workspace foi preparado como frontend-first. `eslint.config.mjs` ativa o ESLint 9 com regras Next.js e exclui documentação, artefatos vendorizados e backend C# da análise; testes CommonJS continuam no escopo. `npm run lint` concluiu com zero erros e 25 avisos existentes. `npm run build` concluiu com sucesso; o Next pode usar fallback devido ao binário SWC local. Nenhuma dependência foi adicionada ou atualizada no manifesto. A instalação limpa pelo lockfile reportou duas vulnerabilidades (uma moderada e uma alta); nenhuma atualização automática foi aplicada.
 
 ### File List
 
 - `_bmad-output/implementation-artifacts/1-1-initialize-workspace.md`
 - `docs/WORKSPACE_BOUNDARIES.md`
 - `README.md`
+- `eslint.config.mjs`
+- `src/app/design-system/page.tsx`
+- `docs/STATUS_HISTORIAS.md`
+- `docs/MVP_STATUS.md`
 
 ## Change Log
 
 | Date | Change |
 |---|---|
 | 2026-12-09 | Story materializada para iniciar a implementação com escopo frontend-first. |
+| 2026-12-23 | Configuração flat de ESLint 9, correção de link interno e validação de lint/build concluídas; história encaminhada para revisão. |

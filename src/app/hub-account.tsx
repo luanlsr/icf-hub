@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AccessApiError, acceptAccessInvitation, defaultTenantId, getAccountSession, submitAccountRequest, type AccountSession, type AccessApiConfig } from '@/lib/access-api';
+import { accountIdPattern, accountInvitationPath, forgetAccountInvitation, parseAccountInvitation, pendingAccountInvitation, rememberAccountInvitation, type AccountInvitation } from '@/lib/account-invitation';
 import { AccountCompany } from './hub-account-company';
+import { AccountDirectory } from './hub-account-directory';
 import { AccountManagement } from './hub-account-management';
 import { GoldenLogo } from './hub-golden-logo';
 import './hub-account.css';
@@ -10,11 +12,10 @@ import './hub-account.css';
 type AccountForm = 'login' | 'register' | 'forgot-password' | 'confirm-email' | 'reset-password';
 type AccountLink =
   | { kind: 'home'; tenantId: string | null }
-  | { kind: 'invite'; tenantId: string; invitationId: string }
+  | AccountInvitation
   | { kind: 'confirm-email' | 'reset-password'; userId: string; token: string }
   | { kind: 'invalid' };
 
-const guid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const formTitles: Record<AccountForm, string> = {
   login: 'Entrar', register: 'Criar conta', 'forgot-password': 'Recuperar senha',
   'confirm-email': 'Confirmar e-mail', 'reset-password': 'Definir nova senha',
@@ -24,19 +25,16 @@ function readAccountLink(hash: string): AccountLink {
   const [route, query] = hash.slice(1).split('?', 2);
   const params = new URLSearchParams(query);
   const tenantId = params.get('tenantId');
-  if (route === 'convite') {
-    const invitationId = params.get('invitationId');
-    if (tenantId && invitationId && guid.test(tenantId) && guid.test(invitationId)) return { kind: 'invite', tenantId, invitationId };
-    return { kind: 'invalid' };
-  }
+  if (route === 'convite') return parseAccountInvitation(params) ?? { kind: 'invalid' };
   if (route === 'confirmar-email' || route === 'redefinir-senha') {
     const userId = params.get('userId');
     const token = params.get('token');
-    if (!userId || !guid.test(userId) || !token || token.length > 4096) return { kind: 'invalid' };
+    if (!userId || !accountIdPattern.test(userId) || !token || token.length > 4096) return { kind: 'invalid' };
     return { kind: route === 'confirmar-email' ? 'confirm-email' : 'reset-password', userId, token };
   }
-  if (route === 'empresa') return tenantId && guid.test(tenantId) ? { kind: 'home', tenantId } : { kind: 'invalid' };
-  return { kind: 'home', tenantId: defaultTenantId && guid.test(defaultTenantId) ? defaultTenantId : null };
+  if (route === 'empresa') return tenantId && accountIdPattern.test(tenantId) ? { kind: 'home', tenantId } : { kind: 'invalid' };
+  if (route === 'empresas') return { kind: 'home', tenantId: null };
+  return { kind: 'home', tenantId: defaultTenantId && accountIdPattern.test(defaultTenantId) ? defaultTenantId : null };
 }
 
 function accountError(error: unknown, action: AccountForm | 'invite' | 'logout'): string {
@@ -69,6 +67,7 @@ export function HubAccount({ config, workspace = 'client' }: {
   const [retry, setRetry] = useState(0);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [resumeInvitation, setResumeInvitation] = useState<AccountInvitation | null>(null);
 
   const expireSession = useCallback(() => {
     setSession(null);
@@ -83,6 +82,7 @@ export function HubAccount({ config, workspace = 'client' }: {
       setForm('login');
       setError('');
       setMessage('');
+      setResumeInvitation(null);
     }
     readLink();
     window.addEventListener('hashchange', readLink);
@@ -107,13 +107,30 @@ export function HubAccount({ config, workspace = 'client' }: {
     setForm(next);
     setError('');
     setMessage('');
+    setResumeInvitation(null);
   }
 
   function openCompany(id?: string) {
     const hash = id ? `#empresa?${new URLSearchParams({ tenantId: id })}` : '';
+    if (id && window.location.pathname === '/login') {
+      window.location.replace(`/cliente${hash}`);
+      return;
+    }
     window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + hash);
     setLink(readAccountLink(hash));
     changeForm('login');
+  }
+
+  function showDirectory() {
+    window.history.replaceState(window.history.state, '', '#empresas');
+    setLink({ kind: 'home', tenantId: null });
+    changeForm('login');
+  }
+
+  function finishAccountLink(message: string) {
+    openCompany();
+    setMessage(message);
+    setResumeInvitation(workspace === 'client' ? pendingAccountInvitation() : null);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -136,23 +153,23 @@ export function HubAccount({ config, workspace = 'client' }: {
         setSession(account);
       } else if (currentForm === 'register') {
         await submitAccountRequest(config, 'register', { email, password });
+        if (invitation) rememberAccountInvitation(invitation);
         changeForm('login');
-        setMessage('Solicitação recebida. A conta precisa de confirmação antes do primeiro acesso.');
+        setMessage('Solicitação recebida. Se a conta estiver elegível, será gerado um link de confirmação.');
       } else if (currentForm === 'forgot-password') {
         await submitAccountRequest(config, 'forgot-password', { email });
+        if (invitation) rememberAccountInvitation(invitation);
         changeForm('login');
         setMessage('Solicitação recebida. Se houver uma conta elegível, será gerado um link de recuperação.');
       } else if (linkedForm) {
         const { userId, token } = linkedForm;
         if (currentForm === 'confirm-email') {
           await submitAccountRequest(config, 'confirm-email', { userId, token });
-          openCompany();
-          setMessage('E-mail confirmado.');
+          finishAccountLink('E-mail confirmado.');
         } else {
           await submitAccountRequest(config, 'reset-password', { userId, token, password });
           if (session?.id === userId) setSession(null);
-          openCompany();
-          setMessage('Senha redefinida.');
+          finishAccountLink('Senha redefinida.');
         }
       }
       element.reset();
@@ -170,6 +187,7 @@ export function HubAccount({ config, workspace = 'client' }: {
     try {
       if (action === 'invite' && invitation) {
         await acceptAccessInvitation({ ...config, tenantId: invitation.tenantId }, invitation.invitationId);
+        forgetAccountInvitation(invitation);
         openCompany(invitation.tenantId);
         setMessage('Convite aceito. Confira as filiais disponíveis para sua conta.');
       } else if (action === 'logout') {
@@ -206,6 +224,7 @@ export function HubAccount({ config, workspace = 'client' }: {
       </section> : needsAccountForm ? <section className="insight-panel account-card">
         <h1>{formTitles[currentForm]}</h1>
         {invitation && <p>Use o e-mail que recebeu o convite para entrar ou criar sua conta.</p>}
+        {currentForm === 'register' && <p>Se o link de confirmação expirou, use o mesmo e-mail e a mesma senha para pedir outro.</p>}
         <form key={currentForm} className="data-form" onSubmit={submit}>
           {!linkedForm && <label>E-mail<input name="email" type="email" autoComplete="email" maxLength={currentForm === 'login' ? 320 : 256} required /></label>}
           {(currentForm === 'login' || passwordHint) && <label>Senha<input name="password" type="password" autoComplete={passwordHint ? 'new-password' : 'current-password'} aria-describedby={passwordHint ? 'account-password-hint' : undefined} minLength={passwordHint ? 12 : undefined} maxLength={passwordHint ? 256 : undefined} required /></label>}
@@ -229,14 +248,20 @@ export function HubAccount({ config, workspace = 'client' }: {
       </section> : <>
         <p className="account-identity">{session.email}</p>
         <AccountManagement key={session.id} config={config} showWorkspace={workspace === 'management'} onSessionExpired={expireSession} />
-        {workspace === 'client' && (tenantId
-          ? <AccountCompany key={`${session.id}:${tenantId}`} config={{ ...config, tenantId }} accountId={session.id} onSessionExpired={expireSession} />
-          : <section className="insight-panel account-card">
-              <h1>Acesso à empresa</h1><p>Abra o link da empresa ou o convite recebido para acessar suas filiais.</p>
-            </section>)}
+        {workspace === 'client' && (tenantId ? <>
+          <button className="secondary-button account-environment-link" type="button" onClick={showDirectory}>Minhas empresas</button>
+          <AccountCompany key={`${session.id}:${tenantId}`} config={{ ...config, tenantId }} accountId={session.id} onSessionExpired={expireSession} />
+        </> : <AccountDirectory key={session.id} config={config} onOpen={openCompany} onSessionExpired={expireSession} />)}
       </>}
       {error && <p className="account-error" role="alert">{error}</p>}
       {message && <p className="account-message" role="status">{message}</p>}
+      {resumeInvitation && <div className="account-actions">
+        <a className="primary-button" href={accountInvitationPath(resumeInvitation)}>Voltar ao convite</a>
+        <button className="secondary-button" type="button" onClick={() => {
+          forgetAccountInvitation(resumeInvitation);
+          setResumeInvitation(null);
+        }}>Dispensar</button>
+      </div>}
     </div>
   </main>;
 }

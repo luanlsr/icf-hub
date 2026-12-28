@@ -1,6 +1,35 @@
 {
   "version": 1,
   "data": {
+    "commercialSalesTargets": [
+      { "period": "2026-10", "unitId": "headquarters", "m1": 40, "m2": 50 },
+      { "period": "2026-10", "unitId": "center", "m1": 20, "m2": 25 },
+      { "period": "2026-10", "unitId": "north", "m1": 15, "m2": 20 },
+      { "period": "2026-11", "unitId": "headquarters", "m1": 45, "m2": 55 },
+      { "period": "2026-11", "unitId": "center", "m1": 20, "m2": 27 },
+      { "period": "2026-11", "unitId": "north", "m1": 15, "m2": 20 },
+      { "period": "2026-12", "unitId": "headquarters", "m1": 48, "m2": 58 },
+      { "period": "2026-12", "unitId": "center", "m1": 25, "m2": 30 },
+      { "period": "2026-12", "unitId": "north", "m1": 16, "m2": 22 }
+    ],
+    "commercialFunnel": [
+      { "period": "2026-09", "unitId": "headquarters", "adSpend": 2600, "received": 210, "served": 162, "qualified": 109, "proposals": 70, "sales": 37 },
+      { "period": "2026-09", "unitId": "center", "adSpend": 1400, "received": 108, "served": 89, "qualified": 58, "proposals": 36, "sales": 18 },
+      { "period": "2026-09", "unitId": "north", "adSpend": 1050, "received": 76, "served": 57, "qualified": 36, "proposals": 24, "sales": 12 },
+      { "period": "2026-10", "unitId": "headquarters", "adSpend": 2750, "received": 226, "served": 177, "qualified": 121, "proposals": 80, "sales": 42 },
+      { "period": "2026-10", "unitId": "center", "adSpend": 1520, "received": 117, "served": 94, "qualified": 60, "proposals": 38, "sales": 19 },
+      { "period": "2026-10", "unitId": "north", "adSpend": 1130, "received": 80, "served": 65, "qualified": 42, "proposals": 26, "sales": 13 },
+      { "period": "2026-11", "unitId": "headquarters", "adSpend": 3100, "received": 250, "served": 190, "qualified": 127, "proposals": 83, "sales": 42 },
+      { "period": "2026-11", "unitId": "center", "adSpend": 1680, "received": 128, "served": 104, "qualified": 66, "proposals": 43, "sales": 23 },
+      { "period": "2026-11", "unitId": "north", "adSpend": 1200, "received": 91, "served": 69, "qualified": 44, "proposals": 27, "sales": 13 }
+    ],
+    "commercialWeeklyReports": [],
+    "pilotCandidates": [],
+    "funnelReconciliations": [],
+    "commercialSourceProofs": [],
+    "pilotWeekReviews": [],
+    "launchReadiness": { "gates": [], "decision": null },
+    "icfManualVersions": [],
     "companies": [
       {
         "id": "1",
@@ -442,6 +471,7 @@
     "capacities": {},
     "diagnosticEvidence": {},
     "projectComments": {},
+    "workHistory": [],
     "notifications": [],
     "supportRequests": [],
     "assignments": [],

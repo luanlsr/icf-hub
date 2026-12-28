@@ -9,5 +9,8 @@ node_modules
 **/obj
 .vercel
 .deploy-artifacts
+.account-mail
 Skills/
 docx_render_tmp/
+.dotnet-home/
+graphify-out/

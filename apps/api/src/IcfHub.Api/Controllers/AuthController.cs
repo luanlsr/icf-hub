@@ -41,7 +41,7 @@ public sealed class AuthController(SignInManager<HubIdentityUser> signIn, UserMa
     {
         if (!await registration.RegisterAsync(request.Email, request.Password, cancellationToken))
             return Problem(statusCode: 400, title: "Confira o e-mail e os requisitos da senha: mínimo de 12 caracteres, maiúscula, minúscula, número e símbolo.");
-        return Accepted(new { message = "Se o cadastro puder ser realizado, você receberá as instruções de confirmação." });
+        return Accepted(new { message = "Se a conta estiver elegível, você receberá as instruções de confirmação." });
     }
 
     [AllowAnonymous]

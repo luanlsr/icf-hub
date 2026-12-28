@@ -89,9 +89,15 @@ export function writeDemoState<T>(key: DemoKey, update: T | ((previous: T) => T)
   saveOverrides({ ...overrides, [key]: value });
 }
 
-export function writeDemoChanges(changes: Overrides) {
-  refreshStorage();
+export function writeDemoChanges(update: (read: typeof readDemoState) => Overrides | null) {
+  const refreshed = refreshStorage();
+  const changes = update(readDemoState);
+  if (!changes) {
+    if (refreshed) publish();
+    return false;
+  }
   saveOverrides({ ...overrides, ...changes });
+  return true;
 }
 
 function saveOverrides(next: Overrides) {

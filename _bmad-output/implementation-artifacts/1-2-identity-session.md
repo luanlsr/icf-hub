@@ -1,6 +1,6 @@
 # Story 1.2 — Identidade persistida e sessão web
 
-Status: review (incremento de sessão validado; Story 1.2 completa permanece com cadastro/recuperação/UI pendentes)
+Status: review (sessão, cadastro, recuperação e UI conectados no ambiente local; entrega externa de mensagens e staging pendentes)
 
 ## Plano do incremento
 
@@ -14,7 +14,7 @@ Implementar a base aprovada ASP.NET Core Identity com store EF Core no schema `i
 
 ## Limites do incremento
 
-Cadastro self-service, envio/confirmação de e-mail, recuperação, aceite de convite, UI de login e deploy real continuam nas próximas etapas. Uma conta confirmada pode ser criada somente por administração/serviço de identidade autorizado; nenhum endpoint de confirmação arbitrária será exposto. O schema de identidade não será exposto na Data API Supabase. A autenticação de senha exige um store global de identidade; RLS de negócio segue aplicada separadamente.
+Cadastro self-service, confirmação, recuperação, aceite de convite e UI estão implementados no ambiente local conectado. O envio externo de mensagens e a validação em staging seguem pendentes. Uma conta confirmada pode ser criada somente por administração/serviço de identidade autorizado; nenhum endpoint de confirmação arbitrária será exposto. O schema de identidade não será exposto na Data API Supabase. A autenticação de senha exige um store global de identidade; RLS de negócio segue aplicada separadamente.
 
 ## Dev Agent Record
 
@@ -43,4 +43,5 @@ DataProtection__KeyPath permite persistência de chaves quando houver volume/con
 - `infra/database/supabase/provision-runtime.sql`
 - `docs/AUTH_SESSION.md`, `docs/MVP_STATUS.md`, `docs/DEPLOY_VERCEL_RAILWAY_SUPABASE.md`
 - `infra/database/README.md`, `README.md`, `docs/DECISIONS.md`, `docs/IDENTIDADE_E_ESCOPO.md`
+- `src/app/hub-account.tsx`, `src/app/login/page.tsx`, `src/app/hub-connected-page.tsx`, `src/lib/access-api.ts`
 - `_bmad-output/implementation-artifacts/14-epic-1-backend-foundation.md` e este artefato.

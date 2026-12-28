@@ -24,6 +24,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../../../../infra/database/rls/001-tenant-policies.sql" LogicalName="IcfHub.TenantIsolation.sql" />
     <EmbeddedResource Include="../../../../infra/database/rls/002-business-domain.sql" LogicalName="IcfHub.BusinessDomain.sql" />
+    <EmbeddedResource Include="../../../../infra/database/rls/003-workspace-setup.sql" LogicalName="IcfHub.WorkspaceSetup.sql" />
   </ItemGroup>
 
 </Project>

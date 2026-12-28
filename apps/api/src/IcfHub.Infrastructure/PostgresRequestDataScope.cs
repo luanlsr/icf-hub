@@ -26,7 +26,7 @@ public sealed class PostgresRequestDataScope(AppDbContext db) : IRequestDataScop
         var tenant = tenantId?.ToString() ?? string.Empty;
         var user = actorUserId.ToString();
         await db.Database.ExecuteSqlInterpolatedAsync(
-            $"SELECT set_config('app.tenant_id', {tenant}, true), set_config('app.user_id', {user}, true)",
+            $"SELECT set_config('app.tenant_id', {tenant}, true), set_config('app.user_id', {user}, true), set_config('app.workspace_discovery', 'off', true), set_config('app.import_worker', 'off', true), set_config('app.diagnostic_worker', 'off', true), set_config('app.ai_worker', 'off', true), set_config('app.privacy_worker', 'off', true), set_config('app.crm_link_hash', '', true)",
             cancellationToken);
     }
 

@@ -11,7 +11,9 @@ import type { CrmSession } from './use-crm-session';
 import { RewardCollection, type Reward } from './hub-rewards';
 import { formatGoalPeriod, goalStatus, type Goal } from './hub-goals';
 import { DimensionMap } from './hub-dimensions';
-import { actionStatus, isOverdue, useBusinessDate } from './hub-action-deadlines';
+import { actionStatus, getOverdueActions, useBusinessDate } from './hub-action-deadlines';
+import { CommercialFunnel } from './hub-commercial-funnel';
+import type { ActionSource } from './hub-action-plan';
 import type { BusinessUnit } from './hub-company-setup';
 import { IndicatorExplorer } from './hub-indicators';
 import type { MetricRecord } from '@/lib/data-workspace';
@@ -19,7 +21,7 @@ import type { PortfolioFacts } from '@/lib/portfolio';
 import { PortfolioOverview } from './hub-portfolio';
 import {ClientMotionStats,DimensionOrbit,ExecutionMatrix,PortfolioNetwork} from './hub-motion-widgets';
 
-export function ClientDashboard({ answered, questions, metrics, records, company, actions, earned, xpLabel, goals, units, onNavigate }: {
+export function ClientDashboard({ answered, questions, metrics, records, company, actions, earned, xpLabel, goals, units, onNavigate, onOpenOverdue, onPlanAction }: {
   answered: number;
   questions: number;
   metrics: number;
@@ -31,10 +33,13 @@ export function ClientDashboard({ answered, questions, metrics, records, company
   goals: Goal[];
   units: BusinessUnit[];
   onNavigate: Navigate;
+  onOpenOverdue: (source?: HTMLElement) => void;
+  onPlanAction: (source: ActionSource, button: HTMLElement) => void;
 }) {
   const completedCount = actions.filter(action => action.completed).length;
   const today = useBusinessDate();
-  const overdueActions = actions.filter(action => isOverdue(action,today));
+  const overdueActions = getOverdueActions(actions, today);
+  const overdueSummary = overdueActions.length === 1 ? '1 ação atrasada' : `${overdueActions.length} ações atrasadas`;
   const steps: { tab: Tab; label: string; status: string }[] = [
     { tab: 'data', label: 'Organizar dados', status: metrics === 1 ? '1 registro na sessão' : `${metrics} registros na sessão` },
     { tab: 'diagnostic', label: 'Diagnosticar', status: `${answered} de ${questions} respostas` },
@@ -52,14 +57,18 @@ export function ClientDashboard({ answered, questions, metrics, records, company
 
   const overview = (
     <div className="hub-dashboard">
-      <RetailStudio units={units} onNavigate={onNavigate}/>
+      <CommercialFunnel units={units} onPlanAction={onPlanAction}/>
       <ClientMotionStats units={units} metrics={metrics} answered={answered} questions={questions} actions={actions} onNavigate={onNavigate}/>
       <div className="motion-feature-grid"><RevenueChart units={units}/><DimensionOrbit onNavigate={onNavigate}/></div>
-      <div className="motion-feature-grid"><ExecutionMatrix actions={actions} onNavigate={onNavigate}/><InsightList title="Atenção agora" context="Execução e decisões da sessão" onNavigate={onNavigate} rows={[
+      <div className="motion-feature-grid"><ExecutionMatrix actions={actions} onNavigate={onNavigate}/><InsightList title="Atenção agora"
+        context={today ? overdueSummary : 'Conferindo prazos…'}
+        onNavigate={(page, source) => page === 'actions' ? onOpenOverdue(source) : onNavigate(page, source)} rows={[
         ...overdueActions.slice(0,2).map(action=>({title:action.title,detail:`Atrasada · ${action.owner} · ${formatActionDate(action.due)}`,page:'actions' as const})),
+        ...(overdueActions.length > 2 ? [{title:'Ver todas as ações atrasadas',detail:overdueSummary,page:'actions' as const}] : []),
         {title:'Prioridades e contexto',detail:'Confira pedidos de complementação e limitações da análise.',page:'priorities'},
         {title:'Base de indicadores',detail:`${metrics} registros nesta sessão.`,page:'data'},
       ]}/></div>
+      <RetailStudio units={units} onNavigate={onNavigate}/>
       <section className="hub-journey dashboard-hero" aria-labelledby="hub-journey-title">
         <div className="hub-journey-head">
           <div>

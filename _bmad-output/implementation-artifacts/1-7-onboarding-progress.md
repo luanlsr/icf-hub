@@ -39,7 +39,7 @@ So that eu saiba o que falta configurar e consiga chegar ao diagnóstico sem dep
 
 ### Completion Notes
 
-Fluxo navegável implementado com dados simulados. `npm run build` passou; o lint permanece condicionado à correção da instalação incompleta do `node_modules`.
+Fluxo navegável implementado com dados simulados. O progresso da configuração tem persistência conectada à API em modo opt-in. `npm run lint` passou com avisos preexistentes e `npm run build` passou em 2026-12-23; staging ainda não foi validado.
 
 ### File List
 

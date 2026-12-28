@@ -75,6 +75,7 @@ public sealed class DataImportRow : TenantRecord
 public sealed class MetricDefinition : TenantRecord
 {
     public Guid? DimensionId { get; init; }
+    public string? DeclaredDimension { get; init; }
     public required string Code { get; init; }
     public required string Name { get; init; }
     public required string Unit { get; init; }
@@ -89,6 +90,7 @@ public sealed class MetricSnapshot : TenantRecord
     public Guid? SourceEntityId { get; init; }
     public Guid? DataImportRowId { get; init; }
     public Guid? EnteredByUserId { get; init; }
+    public string? SourceLabel { get; init; }
     public decimal Value { get; init; }
     public DateOnly PeriodStart { get; init; }
     public DateOnly PeriodEnd { get; init; }

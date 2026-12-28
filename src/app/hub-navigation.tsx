@@ -32,6 +32,8 @@ export const hubPages = {
   history: { label: 'Histórico', icon: History },
   integrations: { label: 'Integrações', icon: Plug },
   reports: { label: 'Relatórios', icon: FileText },
+  pilot: { label: 'Piloto iLimit', icon: ClipboardList },
+  manual: { label: 'Manual ICF', icon: FileText },
   notifications: { label: 'Notificações', icon: Bell },
 };
 
@@ -41,14 +43,13 @@ export type Navigate = (tab: Tab, origin?: HTMLElement) => void;
 const groups: Record<Area, { label: string; tabs: Tab[] }[]> = {
   management: [
     { label: 'Carteira', tabs: ['crm', 'operations', 'companies', 'consultants', 'organization', 'history', 'reports'] },
-    { label: 'Operação', tabs: ['integrations', 'support', 'notifications', 'account', 'governance'] },
+    { label: 'Operação', tabs: ['pilot', 'manual', 'integrations', 'support', 'notifications', 'account', 'governance'] },
   ],
   client: [
-    { label: 'Desempenho comercial', tabs: ['retail'] },
-    { label: 'Dimensões ICF', tabs: dimensionLinks.map(dimension => dimension.tab) },
-    { label: 'Jornada ICF', tabs: ['onboarding', 'data', 'diagnostic', 'priorities', 'goals', 'actions', 'progress', 'coach'] },
-    { label: 'Organização', tabs: ['setup', 'history', 'integrations', 'reports'] },
-    { label: 'Conta e suporte', tabs: ['notifications', 'account', 'governance', 'support'] },
+    { label: 'Diagnóstico', tabs: ['diagnostic', 'priorities', ...dimensionLinks.map(dimension => dimension.tab), 'coach'] },
+    { label: 'Plano', tabs: ['goals', 'actions', 'progress'] },
+    { label: 'Dados', tabs: ['data', 'retail', 'integrations', 'history', 'reports'] },
+    { label: 'Conta', tabs: ['onboarding', 'setup', 'notifications', 'account', 'governance', 'support'] },
   ],
 };
 
@@ -62,7 +63,7 @@ export function HubNavigation({ area, tab, onNavigate, menuOpen, onMenuOpen }: {
   onMenuOpen: (open:boolean)=>void;
 }) {
   const setMenuOpen=onMenuOpen;
-  const [collapsed,setCollapsed]=useState<string[]>(['Dimensões ICF']);
+  const [collapsed,setCollapsed]=useState<string[]>(['Diagnóstico','Plano','Dados','Conta']);
   const groupId=useId();
   const menuButton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLElement>(null);
@@ -117,7 +118,7 @@ export function HubNavigation({ area, tab, onNavigate, menuOpen, onMenuOpen }: {
       }} />
       <nav ref={menu} className="hub-nav" id="hub-navigation" aria-label="Menu completo">
         <div className="hub-wordmark"><img src="/icons/ilimit.svg" width="38" height="39" alt="iLimit" data-brand-destination /><strong>ICF Hub</strong></div>
-        {link('overview')}
+        {link('overview', area === 'client' ? 'Início' : 'Visão geral')}
         {groups[area].map((group,index) => (
           <div key={group.label} className="hub-nav-group">
             <button type="button" className="hub-nav-group-toggle" aria-expanded={!collapsed.includes(group.label)} aria-controls={`${groupId}-${index}`} onClick={()=>setCollapsed(current=>current.includes(group.label)?current.filter(label=>label!==group.label):[...current,group.label])}>{group.label}<ChevronDown size={15} aria-hidden="true" /></button>
@@ -128,7 +129,7 @@ export function HubNavigation({ area, tab, onNavigate, menuOpen, onMenuOpen }: {
       <nav className="hub-mobile-nav" aria-label="Acesso rápido">
         {link('overview', 'Início')}
         {area === 'client' ? link('diagnostic') : link('companies')}
-        {area === 'client' ? link('actions', 'Ações') : link('crm', 'CRM')}
+        {area === 'client' ? link('actions', 'Plano') : link('crm', 'CRM')}
         <button ref={menuButton} className="hub-nav-link" type="button" aria-expanded={menuOpen} aria-controls="hub-navigation" onClick={() => setMenuOpen(!menuOpen)}>
           <span className="hub-nav-icon">{menuOpen ? <X size={18} /> : <Menu size={18} />}</span>
           <span>{menuOpen ? 'Fechar' : 'Menu'}</span>

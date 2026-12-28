@@ -9,6 +9,7 @@ public sealed class ServiceOffering : OrganizationRecord
 
 public sealed class Contract : OrganizationRecord
 {
+    public int Revision { get; set; } = 1;
     public Guid ClientAccountId { get; init; }
     public required string Number { get; init; }
     public required string Status { get; init; }
@@ -44,6 +45,7 @@ public sealed class ClientOnboardingStep : OrganizationRecord
 
 public sealed class Project : OrganizationRecord
 {
+    public int Revision { get; set; } = 1;
     public Guid? ClientAccountId { get; init; }
     public Guid? ContractId { get; init; }
     public Guid? TeamId { get; init; }
@@ -64,6 +66,7 @@ public sealed class Milestone : OrganizationRecord
 
 public sealed class WorkTask : OrganizationRecord
 {
+    public int Revision { get; set; } = 1;
     public Guid? ProjectId { get; init; }
     public Guid? ParentTaskId { get; init; }
     public Guid? MilestoneId { get; init; }
@@ -122,7 +125,7 @@ public sealed class WorkSharing : OrganizationRecord
     public Guid TenantId { get; init; }
     public Guid SharedByUserId { get; init; }
     public required string Content { get; init; }
-    public DateTimeOffset? RevokedAt { get; init; }
+    public DateTimeOffset? RevokedAt { get; set; }
 }
 
 public sealed class IntelligenceLink : OrganizationRecord

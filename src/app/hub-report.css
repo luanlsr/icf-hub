@@ -39,6 +39,7 @@
 
 @page { size: A4; margin: 14mm; }
 @media print {
+  body:has(.report-document) .weekly-commercial-report { display: none !important; }
   html:has(.report-document), body:has(.report-document) { background: white; color-scheme: light; height: auto; overflow: visible; }
   body:has(.report-document)::before { display: none; }
   body:has(.report-document) :is(.hub-sidebar,.hub-topbar,.hub-page-heading,.report-controls,.reward-notice) { display: none !important; }

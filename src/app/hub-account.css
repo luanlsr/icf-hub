@@ -40,3 +40,9 @@
 .account-share-link { display: grid; gap: .35rem; margin-top: .75rem; }
 .account-share-link input { width: 100%; }
 .account-environment-link { justify-self: start; text-decoration: none; }
+.account-setup details { min-width: 0; padding-block: .5rem; border-block-start: 1px solid #6c85be55; }
+.account-setup summary { margin-bottom: .6rem; cursor: pointer; }
+.account-setup-steps { display: grid; gap: .45rem; margin: 0; padding-inline-start: 1.25rem; }
+.account-setup-steps small { color: var(--muted); margin-inline-start: .35rem; }
+.account-setup-steps [aria-current="step"] { color: var(--gold-bright); }
+.account-setup .form-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }

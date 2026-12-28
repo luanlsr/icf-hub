@@ -4,6 +4,7 @@ import {Bell, LogOut, UsersRound} from 'lucide-react';
 import {MotionSystem} from './hub-motion';
 
 import {dimensions,type ActionDraft,type PlanAction,type Company} from '@/lib/mock';
+import type { CommercialActionMeasurementDraft } from '@/lib/commercial-priority';
 import {ClientDashboard, ManagementDashboard} from './hub-dashboard';
 import {areaNames, HubNavigation, hubPages, type Area, type Navigate, type Tab} from './hub-navigation';
 import './hub-shell.css';
@@ -23,6 +24,7 @@ import {governanceDataset,operationalAudit} from '@/lib/governance-data';
 import type {AiContext,AiDiagnosticNote,AiOrigin,AiPayload,AiResource} from '@/lib/ai-preview';
 import {HubEntrance} from './hub-entrance';
 import {GoalsView, type Goal, type GoalDraft, type GoalSource} from './hub-goals';
+import {CommercialGoalsEditor} from './hub-commercial-goals';
 import {ActionPlanView,type ActionSource} from './hub-action-plan';
 import {dimensionLinks} from './hub-dimension-links';
 import {DimensionView} from './hub-dimensions';
@@ -52,6 +54,9 @@ import {Questionnaire,diagnosticQuestionnaireVersion} from './hub-questionnaire'
 import type {DiagnosticEvidence,EvidenceDraft} from './hub-diagnostic-evidence';
 import {DiagnosticHistory,type DiagnosticSnapshot} from './hub-diagnostic-history';
 import {DiagnosticReport} from './hub-diagnostic-report';
+import {CommercialWeeklyReport} from './hub-commercial-weekly-report';
+import {PilotWorkspace} from './hub-pilot-workspace';
+import {IcfManualWorkspace} from './hub-icf-manual';
 import {reviewStates,type ReviewState,type DiagnosticReview} from './hub-diagnostic-review';
 import type {DiagnosticRun} from './hub-diagnostic-results';
 import type {MetricDraft} from '@/lib/data-workspace';
@@ -82,6 +87,7 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
  const area=viewer.area; const [tab,setTab]=useState<Tab>('overview'); const [onboardingStep,setOnboardingStep]=useDemoState<number>('onboardingStep'); const [questionIndex,setQuestionIndex]=useDemoState<number>('questionIndex'); const [answers,setAnswers]=useDemoState<Record<number,string>>('answers');
  const [actions,setActions]=useDemoState<PlanAction[]>('actions');
  const [actionSource,setActionSource]=useState<ActionSource | null>(null);
+ const [actionFilter,setActionFilter]=useState<'all' | 'overdue'>('all');
  const [goals, setGoals] = useDemoState<Goal[]>('goals');
  const [goalSource, setGoalSource] = useState<GoalSource | null>(null);
  const [hasNavigated, setHasNavigated] = useState(false);
@@ -381,6 +387,14 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
    notify({title:'Evidência registrada',detail:action.title,page:'actions',target:{kind:'action',id}});
  }
 
+ function addCommercialMeasurement(id: string, measurement: CommercialActionMeasurementDraft) {
+   const action = actions.find(item=>item.id===id);
+   if (!action?.commercialBaseline || !/^\d{4}-(0[1-9]|1[0-2])$/.test(measurement.period) || measurement.period<=action.commercialBaseline.period || !measurement.source.trim() || !Number.isFinite(measurement.value) || measurement.value<0 || (action.commercialBaseline.unit==='rate'&&measurement.value>1) || (action.commercialBaseline.unit==='count'&&!Number.isInteger(measurement.value))) return;
+   const entry = {...measurement,id:crypto.randomUUID(),recordedAt:new Date().toISOString(),author:'Usuário demonstrativo'};
+   setActions(current=>current.map(item=>item.id===id?{...item,commercialMeasurements:[entry,...(item.commercialMeasurements??[])],history:[executionEvent(`Medição comercial registrada · ${action.commercialBaseline!.indicator} · ${measurement.period}.`),...(item.history??[])]}:item));
+   notify({title:'Medição posterior registrada',detail:`${action.commercialBaseline.indicator} · ${measurement.period}`,page:'actions',target:{kind:'action',id}});
+ }
+
  const navigate: Navigate = (page, source) => {
    if(page!=='setup'&&page!=='onboarding') setSetupFromOnboarding(false);
    if (page==='crm') setCrmCompany('');
@@ -389,7 +403,10 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
    setHasNavigated(true);
    origin.current = source?.getBoundingClientRect() ?? marker.current?.getBoundingClientRect() ?? null;
    if (page === 'goals') setGoalSource(null);
-   if (page === 'actions') setActionSource(null);
+   if (page === 'actions') {
+     setActionSource(null);
+     setActionFilter('all');
+   }
    if (page === 'support') setSupportSource(null);
    if (page === 'support') setSupportCompanyFilter('');
    if (page === 'history') setHistoryCompanyId(null);
@@ -409,6 +426,11 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
  function openAction(source: ActionSource, button: HTMLElement) {
    navigate('actions', button);
    setActionSource(source);
+ }
+
+ function openOverdueActions(source?: HTMLElement) {
+   navigate('actions', source);
+   setActionFilter('overdue');
  }
 
  function openTrackedItem(target:NotificationTarget,button:HTMLElement) {
@@ -510,9 +532,9 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
            {tab === 'overview' && (area === 'management'
              ? <ManagementDashboard crm={crm} companies={companies} facts={portfolio} onNavigate={navigate} onOpenCompany={openCompany} onOpenClientDimension={(_page, source)=>openCompany(companies[0], source ?? document.body)} />
              : <ClientDashboard answered={Object.keys(answers).length} questions={diagnosticQuestions.length}
-                 metrics={dataWorkspace.state.records.length} records={dataWorkspace.state.records} company={companies[0]} actions={actions} earned={earned} xpLabel={xpLabel} goals={goals} units={businessUnits} onNavigate={navigate} />)}
+                 metrics={dataWorkspace.state.records.length} records={dataWorkspace.state.records} company={companies[0]} actions={actions} earned={earned} xpLabel={xpLabel} goals={goals} units={businessUnits} onNavigate={navigate} onOpenOverdue={openOverdueActions} onPlanAction={openAction} />)}
  {tab==='crm'&&area==='management'&&<CrmWorkspace initialCompany={crmCompany} companies={companies} crm={crm} onOpen={openCompany} onNavigate={navigate}/>}
- {tab==='operations'&&area==='management'&&<OperationsHub/>}
+ {tab==='operations'&&area==='management'&&<OperationsHub author={viewer.name}/>}
  {tab==='organization'&&area==='management'&&<OrganizationStudio companies={companies} crm={crm} onNavigate={navigate}/>}
  {area==='client'&&['actions','goals','data','reports','priorities'].includes(tab)&&<DimensionActivity actions={actions} goals={goals} metrics={dataWorkspace.state.records.filter(r=>r.companyId===companies[0].id).map(r=>r.versions[0])} initial={tab==='goals'?'Metas':tab==='data'?'Indicadores':'Ações'} onNavigate={navigate}/>}
  {area==='client'&&tab==='dimension-comercial'&&<RetailStudio units={businessUnits} onNavigate={navigate}/>}
@@ -523,6 +545,7 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
  {tab==='governance'&&<GovernanceView viewerName={viewer.name} area={area} workspace={governance} company={companies[0]} companies={companies} units={businessUnits} data={privacyData} baseAudit={baseAudit} target={focusTarget?.kind==='incident'?'incident':focusTarget?.kind==='privacy'?'privacy':undefined}/>}
  {tab==='coach'&&<AiCoachView workspace={ai} company={companies[0]} units={businessUnits} records={dataWorkspace.state.records} snapshots={diagnosticSnapshots} goals={goals} targetId={focusTarget?.kind==='analysis'?focusTarget.id:undefined} onNavigate={navigate} onSupport={(source,button)=>{navigate('support',button);setSupportSource(source);}}/>}
  {tab==='priorities'&&<ExplainablePriorities company={companies[0]} units={businessUnits} snapshots={diagnosticSnapshots} records={dataWorkspace.state.records} onNavigate={navigate} onCreateGoal={openGoalFromPriority} onCreateAction={openAction} onSupport={(source,button)=>{navigate('support',button);setSupportSource(source);}}/>}
+ {tab==='goals'&&area==='client'&&<CommercialGoalsEditor units={businessUnits}/>}
  {tab==='goals'&&<GoalsView goals={goals} actions={actions} source={goalSource} onAdd={addGoal} onMeasure={recordGoalReading} comments={clientComments} onEdit={editGoal}
    scopes={['Todas as unidades',...businessUnits.map(unit=>unit.name)]}
    onCreateAction={(goalId, button)=>openAction({goalId}, button)}/>}
@@ -540,7 +563,9 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
  }}/></>}
  {tab==='integrations'&&<IntegrationWorkspace workspace={dataWorkspace} units={businessUnits} companyName={companies[0].name}/>}
  {tab==='history'&&<AiDiagnosticNotes notes={aiNotes.filter(note=>area==='client'?note.companyId===companies[0].id:!historyCompanyId||note.companyId===historyCompanyId)}/>}
- {tab==='reports'&&<DiagnosticReport snapshots={diagnosticSnapshots} selectedId={reportSnapshotId} onSelect={setReportSnapshotId} onNavigate={navigate}/>}
+ {tab==='reports'&&<><CommercialWeeklyReport companyName={companies[0].name} units={businessUnits} actions={actions}/><DiagnosticReport snapshots={diagnosticSnapshots} selectedId={reportSnapshotId} onSelect={setReportSnapshotId} onNavigate={navigate}/></>}
+ {tab==='pilot'&&area==='management'&&<PilotWorkspace units={businessUnits}/>}
+ {tab==='manual'&&area==='management'&&<IcfManualWorkspace/>}
  {tab==='companies'&&area==='management'&&(selectedCompany
    ? <CompanyProfile onRelationship={button=>{navigate('crm',button);setCrmCompany(selectedCompany.id);}} company={selectedCompany}
        goals={selectedCompany.id===companies[0].id?goals:[]}
@@ -560,7 +585,7 @@ function HubDemo({viewer,onSignOut}:{viewer:DemoViewer;onSignOut:()=>void}){
    onBack={()=>setQuestionIndex(Math.max(0,questionIndex-1))}
    onNext={()=>{const next=Math.min(diagnosticQuestions.length,questionIndex+1);setQuestionIndex(next);}}
    onReview={()=>setQuestionIndex(0)} onSaveVersion={saveDiagnosticVersion}/>}
- {tab==='actions'&&<ActionPlanView actions={actions} goals={goals} source={actionSource} scopes={['Todas as unidades',...businessUnits.map(item=>item.name)]} warningDays={warningDays} onWarningDays={setWarningDays} onStatus={setActionStatus} onAdd={addAction} onToggle={toggleAction} onAddEvidence={addActionEvidence} comments={clientComments} onEdit={editAction}/>}
+ {tab==='actions'&&<ActionPlanView actions={actions} goals={goals} source={actionSource} initialFilter={actionFilter} scopes={['Todas as unidades',...businessUnits.map(item=>item.name)]} warningDays={warningDays} onWarningDays={setWarningDays} onStatus={setActionStatus} onAdd={addAction} onToggle={toggleAction} onAddEvidence={addActionEvidence} onAddCommercialMeasurement={addCommercialMeasurement} comments={clientComments} onEdit={editAction}/>}
  {selectedDimension&&<DimensionView dimension={selectedDimension} actions={actions} goals={goals} snapshot={diagnosticSnapshots[0]} onNavigate={navigate}/>}
          </div>
        </div>

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:demo": "node --test tests/demo-store.test.cjs tests/commercial-funnel.test.cjs",
+    "test:account": "node --test tests/account-invitation.test.cjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

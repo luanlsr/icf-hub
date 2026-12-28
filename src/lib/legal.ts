@@ -92,6 +92,7 @@ export const cookieInventory: { name: string; type: 'Cookie' | 'localStorage' | 
   { name: 'icf-hub:consent', type: 'localStorage', category: 'necessary', provider: 'ICF Hub (próprio)', purpose: 'Guarda suas escolhas de cookies e o histórico de aceites dos documentos.', duration: '12 meses, depois pedimos de novo' },
   { name: 'icf-hub:demo', type: 'localStorage', category: 'necessary', provider: 'ICF Hub (próprio)', purpose: 'Dados fictícios da demonstração salvos apenas no seu navegador.', duration: 'Até você limpar o navegador ou sair da demonstração' },
   { name: 'icf-hub:login-handoff', type: 'sessionStorage', category: 'preferences', provider: 'ICF Hub (próprio)', purpose: 'Continua a animação do login na tela seguinte.', duration: 'Até fechar a aba' },
+  { name: 'icf-hub:pending-invitation', type: 'localStorage', category: 'necessary', provider: 'ICF Hub (próprio)', purpose: 'Guarda o link de um convite durante a confirmação da conta ou a recuperação de senha.', duration: 'Expira em 24 horas e é removido após o aceite, dispensa ou consulta após a expiração' },
 ];
 
 // Direitos do titular (art. 18) e como exercê-los.

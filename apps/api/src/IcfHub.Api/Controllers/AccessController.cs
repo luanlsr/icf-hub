@@ -39,23 +39,39 @@ public sealed class AccessController(AppDbContext db, AccessService access, Audi
 
     [HttpPost("members/{userId:guid}/suspend")]
     public Task<IActionResult> SuspendMember(Guid tenantId, Guid userId, CancellationToken cancellationToken) =>
-        ChangeMemberStatus(tenantId, userId, activate: false, cancellationToken);
+        ChangeMemberStatus(tenantId, userId, MembershipStatus.Suspended, cancellationToken);
 
     [HttpPost("members/{userId:guid}/activate")]
     public Task<IActionResult> ActivateMember(Guid tenantId, Guid userId, CancellationToken cancellationToken) =>
-        ChangeMemberStatus(tenantId, userId, activate: true, cancellationToken);
+        ChangeMemberStatus(tenantId, userId, MembershipStatus.Active, cancellationToken);
 
-    private async Task<IActionResult> ChangeMemberStatus(Guid tenantId, Guid userId, bool activate, CancellationToken cancellationToken)
+    [HttpDelete("members/{userId:guid}")]
+    public Task<IActionResult> RemoveMember(Guid tenantId, Guid userId, CancellationToken cancellationToken) =>
+        ChangeMemberStatus(tenantId, userId, MembershipStatus.Revoked, cancellationToken);
+
+    private async Task<IActionResult> ChangeMemberStatus(Guid tenantId, Guid userId, MembershipStatus status, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAuthenticated) return Unauthorized();
         try
         {
             await access.RequireTenantManagerAsync(tenantId, currentUser.UserId, cancellationToken);
-            var membership = await db.Memberships.SingleOrDefaultAsync(item => item.TenantId == tenantId && item.UserId == userId, cancellationToken);
+            if (userId == currentUser.UserId) return StatusCode(403);
+            var membership = await db.Memberships.FromSqlInterpolated(
+                $"""SELECT * FROM public.memberships WHERE "TenantId" = {tenantId} AND "UserId" = {userId} FOR UPDATE""")
+                .SingleOrDefaultAsync(cancellationToken);
             if (membership is null) return NotFound();
-            if (activate) membership.Activate(); else membership.Suspend();
-            await db.SaveChangesAsync(cancellationToken);
-            await audit.RecordAsync(tenantId, currentUser.UserId, activate ? "member.activated" : "member.suspended", "membership", userId.ToString(), RequestAuditContext(), null, cancellationToken);
+            if (membership.Role == MembershipRole.Owner) return StatusCode(403);
+            if (membership.Status == status) return NoContent();
+            if (membership.Status == MembershipStatus.Revoked)
+                return Conflict(new ProblemDetails { Title = "O acesso deste membro foi revogado." });
+            string action;
+            switch (status)
+            {
+                case MembershipStatus.Active: membership.Activate(); action = "member.activated"; break;
+                case MembershipStatus.Suspended: membership.Suspend(); action = "member.suspended"; break;
+                default: membership.Revoke(); action = "member.revoked"; break;
+            }
+            await audit.RecordAsync(tenantId, currentUser.UserId, action, "membership", userId.ToString(), RequestAuditContext(), null, cancellationToken);
             return NoContent();
         }
         catch (UnauthorizedAccessException) { return StatusCode(StatusCodes.Status403Forbidden); }

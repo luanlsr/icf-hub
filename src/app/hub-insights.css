@@ -34,6 +34,46 @@
 .insight-list .hub-nav-link:hover { background: var(--gold-soft); }
 .insight-list .hub-nav-link strong { color: var(--text); }
 .insight-list .hub-nav-link small { display: block; color: var(--muted); font-size: 12px; }
+.commercial-funnel { min-width:0; }
+.commercial-funnel-header { flex-wrap:wrap; }
+.commercial-funnel-filters { display:flex; gap:8px 14px; flex-wrap:wrap; }
+.commercial-funnel-filters label { display:grid; gap:4px; min-width:0; color:var(--muted); font-size:.78rem; }
+.commercial-funnel-filters select { max-width:100%; min-height:38px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; color:var(--text); background:var(--surface, #080846); font:inherit; }
+.commercial-funnel-filters select option { color:var(--text); background:#080846; }
+.commercial-funnel-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 180px),1fr)); gap:10px; margin:16px 0; }
+.commercial-funnel-summary div { padding:11px 14px; border:1px solid var(--line); border-radius:10px; }
+.commercial-funnel-summary dt,.commercial-funnel-summary small { color:var(--muted); font-size:.78rem; }
+.commercial-funnel-summary dd { margin:4px 0; color:var(--gold-bright); font-size:clamp(1.25rem, 2.6vw, 1.9rem); font-weight:650; }
+.commercial-funnel-summary small { display:block; margin-top:3px; font-weight:400; }
+.commercial-funnel-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.8rem; font-variant-numeric:tabular-nums; }
+.commercial-funnel-table caption { text-align:start; color:var(--muted); margin-bottom:8px; }
+.commercial-funnel-table :is(th,td) { border-bottom:1px solid var(--line); padding:8px 4px; text-align:end; overflow-wrap:anywhere; }
+.commercial-funnel-table th:first-child { width:44%; text-align:start; }
+.commercial-funnel-table thead th { color:var(--muted); font-weight:500; }
+.commercial-funnel-table tbody th { font-weight:550; }
+.commercial-funnel-track { display:block; height:5px; margin-top:6px; border-radius:4px; background:var(--line); }
+.commercial-funnel-track span { display:block; height:100%; border-radius:inherit; background:var(--gold-bright); }
+.commercial-goals { margin:16px 0; }
+.commercial-goals h3 { margin:0; font-size:1rem; }
+.commercial-data-context { margin:8px 0 10px; color:var(--muted); font-size:.72rem; line-height:1.5; overflow-wrap:anywhere; }
+.funnel-reconciliation { margin:16px 0; padding:14px; border:1px solid var(--line); border-radius:12px; }
+.funnel-reconciliation h3 { margin:0 0 8px; font-size:15px; }
+.funnel-reconciliation p { color:var(--muted); font-size:12px; }
+.funnel-reconciliation-review { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.funnel-reconciliation-review label { display:grid; gap:6px; color:var(--muted); font-size:12px; }
+.funnel-reconciliation-review input { min-width:0; min-height:44px; border:1px solid var(--line-strong); border-radius:10px; padding:10px; background:rgba(255,255,255,.04); color:var(--text); font:inherit; }
+@media(max-width:700px) { .funnel-reconciliation-review { grid-template-columns:minmax(0,1fr); } }
+.commercial-goal-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 225px),1fr)); gap:10px; }
+.commercial-goal-card { min-width:0; border:1px solid var(--line); border-radius:10px; padding:12px; }
+.commercial-goal-card h4 { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin:0; color:var(--gold-bright); }
+.commercial-goal-card h4 span { font-weight:500; }
+.commercial-goal-card dl { margin:8px 0 0; font-size:.8rem; }
+.commercial-goal-card dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding:5px 0; }
+.commercial-goal-card dt { color:var(--muted); }
+.commercial-goal-card dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
+.commercial-priority { border-block:1px solid var(--line); padding:12px 0; margin:16px 0; }
+.commercial-priority h3 { font-size:1rem; margin:0; }
+.commercial-priority p { margin:7px 0; }
 .dimension-map {
   background: radial-gradient(ellipse at 24% 0%, var(--gold-soft), transparent 70%), var(--ink-2);
 }

@@ -31,9 +31,33 @@ public sealed class Tenant
     public Guid Id { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string Sector { get; private set; } = string.Empty;
+    public string? Objective { get; private set; }
+    public int? EmployeeCount { get; private set; }
+    public int? ProductCount { get; private set; }
+    public int OnboardingStep { get; private set; }
+    public int SetupRevision { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
     public ICollection<BusinessUnit> Units { get; private set; } = new List<BusinessUnit>();
     public ICollection<Membership> Memberships { get; private set; } = new List<Membership>();
+
+    public void Configure(string name, string sector, string? objective, int? employeeCount, int? productCount)
+    {
+        Name = name;
+        Sector = sector;
+        Objective = objective;
+        EmployeeCount = employeeCount;
+        ProductCount = productCount;
+        OnboardingStep = Math.Max(1, OnboardingStep);
+        SetupRevision++;
+    }
+
+    public bool AdvanceOnboarding()
+    {
+        if (OnboardingStep is not (1 or 2)) return false;
+        OnboardingStep++;
+        SetupRevision++;
+        return true;
+    }
 }
 
 public sealed class UserAccount
@@ -73,6 +97,7 @@ public sealed class Membership
 
     public void Suspend() => Status = MembershipStatus.Suspended;
     public void Activate() => Status = MembershipStatus.Active;
+    public void Revoke() => Status = MembershipStatus.Revoked;
 }
 
 public sealed class BusinessUnit
@@ -94,6 +119,13 @@ public sealed class BusinessUnit
     public string Location { get; private set; } = string.Empty;
     public string Owner { get; private set; } = string.Empty;
     public DateTimeOffset CreatedAt { get; private set; } = DateTimeOffset.UtcNow;
+
+    public void Configure(string name, string location, string owner)
+    {
+        Name = name;
+        Location = location;
+        Owner = owner;
+    }
 }
 
 public sealed class MembershipUnit

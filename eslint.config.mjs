@@ -1,0 +1,38 @@
+import { FlatCompat } from '@eslint/eslintrc';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const compat = new FlatCompat({
+  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
+});
+
+const eslintConfig = [
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  {
+    ignores: [
+      '.next/**',
+      'out/**',
+      'build/**',
+      'next-env.d.ts',
+      'graphify-out/**',
+      '.deploy-artifacts/**',
+      'Skills/**',
+      '_bmad/**',
+      '_bmad-output/**',
+      '.agents/**',
+      'docs/**',
+      'infra/**',
+      'apps/api/**',
+      '**/bin/**',
+      '**/obj/**',
+    ],
+  },
+  {
+    files: ['**/*.cjs'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+];
+
+export default eslintConfig;

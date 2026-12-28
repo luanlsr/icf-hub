@@ -76,6 +76,7 @@
 .motion-feature-grid .revenue-plot { margin-top:auto; padding-top:18px; }
 .motion-feature-grid .revenue-plot svg { max-height:none; height:230px; overflow:visible; }
 .motion-feature-grid .chart-months { margin-top:12px; }
+.dimension-orbit-panel { container:dimension-orbit / inline-size; }
 .dimension-orbit-stage { position:relative; aspect-ratio:520/360; min-height:300px; max-height:390px; margin-top:8px; }
 .orbit-connections,.portfolio-network-stage>svg { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#8d9dff22; stroke-width:1; overflow:visible; }
 .orbit-connections line { stroke-dasharray:3 7; transition:stroke 160ms; }
@@ -189,6 +190,12 @@
   .heatmap-header,.heatmap-row { grid-template-columns:65px repeat(7,minmax(0,1fr)); gap:4px; } .heatmap-row>span { font-size:9px; } .heatmap-cell { min-height:32px; font-size:9px; border-radius:5px; }
   .motion-feature-grid .chart-panel { padding:18px 14px; } .motion-feature-grid .revenue-plot svg { height:190px; }
   .motion-lab-nav { gap:8px; } .motion-lab-hero { padding-top:30px; } .motion-lab-section-title { align-items:flex-start; flex-direction:column; }
+}
+@container dimension-orbit (max-width:380px) {
+  .dimension-orbit-stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 82px),1fr)); gap:8px; aspect-ratio:auto; height:auto; min-height:0; max-height:none; margin-bottom:12px; }
+  .orbit-connections,.orbit-core-mark { display:none; }
+  .orbit-dimension-node { position:static; width:100%; min-width:0; min-height:75px; transform:none; padding:6px 2px; }
+  .orbit-dimension-node strong { max-width:100%; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
 }
 @media(forced-colors:active) { .motion-surface::before,.motion-surface-light { display:none; } .motion-surface,.motion-stat[data-tone="gold"],.orbit-node-symbol { background:Canvas; color:CanvasText; border:1px solid CanvasText; } .orbit-dimension-node[data-selected="true"] { outline:2px solid Highlight; } }
 ::view-transition-old(icf-dashboard-panel) { animation:motion-tab-out 130ms ease-in both; }

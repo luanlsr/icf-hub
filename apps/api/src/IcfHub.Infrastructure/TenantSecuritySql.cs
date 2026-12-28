@@ -6,6 +6,8 @@ public static class TenantSecuritySql
 
     public static string LoadBusinessDomain() => ReadResource("IcfHub.BusinessDomain.sql");
 
+    public static string LoadWorkspaceSetup() => ReadResource("IcfHub.WorkspaceSetup.sql");
+
     private static string ReadResource(string name)
     {
         using var stream = typeof(TenantSecuritySql).Assembly.GetManifestResourceStream(name)

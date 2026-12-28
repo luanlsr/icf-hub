@@ -1,6 +1,6 @@
 # Story 1.6 — Aceite de convites
 
-Status: review (backend e integração PostgreSQL validados; UI e envio ainda pendentes)
+Status: review (backend, integração PostgreSQL e Portal conectado; link manual aprovado em 2026-12-23)
 
 ## Plano e critérios
 
@@ -16,13 +16,13 @@ Status: review (backend e integração PostgreSQL validados; UI e envio ainda pe
 
 O endpoint é `POST /api/v1/tenants/{tenantId}/access/invitations/{invitationId}/accept`. O filtro mantém a transação/contexto RLS, mas esta ação específica valida o convite em vez de exigir membership que ainda não existe. O marcador é atributo de código no servidor, não parâmetro controlável pelo navegador. Outras ações continuam exigindo associação ativa.
 
-O identificador do convite não é suficiente para aceitar: exige sessão e e-mail confirmado correspondente. Não adicionar endpoint público para ler convites ou descobrir destinatários. Não houve envio externo/link público.
+O identificador do convite não é suficiente para aceitar: exige sessão e e-mail confirmado correspondente. Não adicionar endpoint público para ler convites ou descobrir destinatários. O Portal conectado copia o link para compartilhamento manual; esta forma foi aprovada em 2026-12-23. Envio externo de e-mail não faz parte do critério de aceite da história.
 
 A política existente dá visão global de unidades às roles Owner/Administrator/Manager. Owner/Support não podem ser convidados. Para Administrator/Manager, criação/aceite exige todas as unidades, evitando prometer restrição parcial que a role existente não aplica. Viewer/Analyst recebem somente as filiais concedidas. A matriz de permissões definitiva continua aberta; nenhuma permissão global de CRM/Work foi acrescentada.
 
 ## Limites
 
-UI e entrega/aviso por e-mail continuam pendentes. A revogação de convite pendente foi implementada separadamente, com justificativa, auditoria, idempotência e bloqueio após aceite. Convites anteriores com role desconhecida, escopo vazio ou escopo parcial incompatível são rejeitados, não corrigidos silenciosamente. Falha na auditoria descarta todo o aceite. Não confundir revogação de convite com suspensão de membro já associado.
+Validação da jornada em staging e no banco remoto continuam pendentes. A revogação de convite pendente foi implementada separadamente, com justificativa, auditoria, idempotência e bloqueio após aceite. Convites anteriores com role desconhecida, escopo vazio ou escopo parcial incompatível são rejeitados, não corrigidos silenciosamente. Falha na auditoria descarta todo o aceite. Não confundir revogação de convite com suspensão de membro já associado.
 
 ## Validação e resultado
 

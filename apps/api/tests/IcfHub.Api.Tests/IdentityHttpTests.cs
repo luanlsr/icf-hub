@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 
 namespace IcfHub.Api.Tests;
@@ -197,6 +198,54 @@ public sealed partial class IdentityHttpTests(PostgresFixture fixture)
     }
 
     [PostgresFact]
+    public async Task Expired_confirmation_can_be_renewed_once_without_changing_the_account_password()
+    {
+        using var factory = Factory();
+        using var firstTab = Client(factory);
+        using var secondTab = Client(factory);
+        var email = $"{Guid.NewGuid():N}@example.test";
+        const string otherPassword = "Diferente!Password-6821";
+        using var first = await Post(firstTab, "/api/v1/auth/register", new { email, password = TestPassword });
+        Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
+        var genericResponse = await first.Content.ReadAsStringAsync();
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AccountDbContext>();
+        var account = await db.Users.AsNoTracking().SingleAsync(user => user.NormalizedEmail == email.ToUpperInvariant());
+        var messages = db.AccountEmailMessages.Where(item => item.UserId == account.Id && item.Purpose == "confirm-email");
+        var initial = await messages.AsNoTracking().SingleAsync();
+        var lifetime = scope.ServiceProvider.GetRequiredService<IOptions<DataProtectionTokenProviderOptions>>().Value.TokenLifespan;
+        var expiredAt = DateTimeOffset.UtcNow.Subtract(lifetime).AddMinutes(-1);
+        Assert.Equal(1, await messages.ExecuteUpdateAsync(update => update.SetProperty(item => item.CreatedAt, expiredAt)));
+
+        using var refused = await Post(firstTab, "/api/v1/auth/register", new { email, password = otherPassword });
+        Assert.Equal(HttpStatusCode.Accepted, refused.StatusCode);
+        Assert.Equal(genericResponse, await refused.Content.ReadAsStringAsync());
+        Assert.Equal(1, await messages.CountAsync());
+
+        var responses = await Task.WhenAll(
+            Post(firstTab, "/api/v1/auth/register", new { email, password = TestPassword }),
+            Post(secondTab, "/api/v1/auth/register", new { email = email.ToUpperInvariant(), password = TestPassword }));
+        foreach (var response in responses)
+        {
+            using (response)
+            {
+                Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+                Assert.Equal(genericResponse, await response.Content.ReadAsStringAsync());
+            }
+        }
+
+        Assert.Equal(2, await messages.CountAsync());
+        var renewal = await messages.AsNoTracking().SingleAsync(item => item.Id != initial.Id);
+        var token = scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>()
+            .CreateProtector(RegistrationService.MessageProtectionPurpose).Unprotect(renewal.ProtectedToken);
+        using var confirmation = await Post(firstTab, "/api/v1/auth/confirm-email", new { userId = account.Id, token });
+        Assert.Equal(HttpStatusCode.NoContent, confirmation.StatusCode);
+        using var login = await Post(firstTab, "/api/v1/auth/login", new { email, password = TestPassword });
+        Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
+    }
+
+    [PostgresFact]
     public async Task Forged_or_other_account_confirmation_token_does_not_confirm_email()
     {
         using var factory = Factory();
@@ -235,7 +284,8 @@ public sealed partial class IdentityHttpTests(PostgresFixture fixture)
         var db = scope.ServiceProvider.GetRequiredService<AccountDbContext>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<HubIdentityUser>>();
         var email = $"{Guid.NewGuid():N}@example.test";
-        var service = new RegistrationService(db, users, new UnavailableProtection());
+        var tokenOptions = scope.ServiceProvider.GetRequiredService<IOptions<DataProtectionTokenProviderOptions>>();
+        var service = new RegistrationService(db, users, new UnavailableProtection(), tokenOptions);
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterAsync(email, TestPassword, default));
         await using var verify = factory.Services.CreateAsyncScope();
         Assert.Null(await verify.ServiceProvider.GetRequiredService<UserManager<HubIdentityUser>>().FindByEmailAsync(email));

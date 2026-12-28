@@ -1162,6 +1162,8 @@ namespace IcfHub.Infrastructure.Migrations
 
             modelBuilder.Entity("IcfHub.Domain.Contract", b =>
                 {
+                    b.Property<int>("Revision").HasColumnType("integer");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid");
 
@@ -1424,6 +1426,12 @@ namespace IcfHub.Infrastructure.Migrations
 
             modelBuilder.Entity("IcfHub.Domain.DiagnosticEvidence", b =>
                 {
+                    b.Property<Guid?>("PreviousEvidenceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AnswerFingerprint")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
@@ -1445,6 +1453,15 @@ namespace IcfHub.Infrastructure.Migrations
 
                     b.Property<Guid>("DiagnosticId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("PeriodEnd")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("PeriodStart")
+                        .HasColumnType("date");
+
+                    b.Property<string>("SourceLabel")
+                        .HasColumnType("text");
 
                     b.Property<Guid>("SubmittedByUserId")
                         .HasColumnType("uuid");
@@ -2431,6 +2448,10 @@ namespace IcfHub.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DeclaredDimension")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
@@ -2489,6 +2510,10 @@ namespace IcfHub.Infrastructure.Migrations
 
                     b.Property<Guid?>("SourceEntityId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SourceLabel")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
 
                     b.Property<Guid?>("UnitId")
                         .HasColumnType("uuid");
@@ -3151,6 +3176,8 @@ namespace IcfHub.Infrastructure.Migrations
 
             modelBuilder.Entity("IcfHub.Domain.Project", b =>
                 {
+                    b.Property<int>("Revision").HasColumnType("integer");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid");
 
@@ -4127,15 +4154,32 @@ namespace IcfHub.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("EmployeeCount")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
 
+                    b.Property<string>("Objective")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("OnboardingStep")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ProductCount")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Sector")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
+
+                    b.Property<int>("SetupRevision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -4333,6 +4377,8 @@ namespace IcfHub.Infrastructure.Migrations
 
             modelBuilder.Entity("IcfHub.Domain.WorkTask", b =>
                 {
+                    b.Property<int>("Revision").HasColumnType("integer");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid");
 

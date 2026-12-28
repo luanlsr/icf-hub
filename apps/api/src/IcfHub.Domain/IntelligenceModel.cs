@@ -34,6 +34,11 @@ public sealed class DiagnosticEvidence : TenantRecord
     public Guid? DiagnosticAnswerId { get; init; }
     public Guid? ClientFileId { get; init; }
     public required string Description { get; init; }
+    public string? SourceLabel { get; init; }
+    public DateOnly? PeriodStart { get; init; }
+    public DateOnly? PeriodEnd { get; init; }
+    public string? AnswerFingerprint { get; init; }
+    public Guid? PreviousEvidenceId { get; init; }
     public Guid SubmittedByUserId { get; init; }
 }
 

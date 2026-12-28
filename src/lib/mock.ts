@@ -1,6 +1,7 @@
 import { demoData } from './demo-store';
 import type { ExecutionEvent, ExecutionOrigin } from './execution';
 import type { AiOrigin } from './ai-preview';
+import type { CommercialActionBaseline, CommercialActionMeasurement } from './commercial-priority';
 export type DimensionId = 'posicionamento' | 'marketing' | 'trafego' | 'comercial' | 'operacao' | 'dados' | 'inteligencia';
 export type Dimension = { id: DimensionId; name: string; score: number | null; note: string };
 export type Company = { id: string; name: string; sector: string; status: 'Em acompanhamento' | 'Onboarding' | 'Atenção'; consultant: string };
@@ -19,12 +20,14 @@ export type ActionDraft = {
   scope?: string;
   importance?: 'Normal' | 'Alta';
   aiOrigin?:AiOrigin;
+  commercialBaseline?: CommercialActionBaseline;
 };
 export type PlanAction = ActionDraft & {
   id: string;
   status: 'Em andamento' | 'Pendente';
   completed: boolean;
   evidence?: ActionEvidence[];
+  commercialMeasurements?: CommercialActionMeasurement[];
   history?: ExecutionEvent[];
 };
 export type ActionEvidence = {

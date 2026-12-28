@@ -1,4 +1,3 @@
-'use client';
 import { testimonials } from '../content';
 
 // DOBRA 18 — Depoimentos e cases.

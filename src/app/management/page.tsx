@@ -1,3 +1,5 @@
+import '../hub-motion.css';
+import '../hub-studio.css';
 import { accountApiConfig } from '@/lib/access-api';
 import { ConnectedWorkspacePage } from '../hub-connected-page';
 import { DemoWorkspacePage } from '../demo-workspace-page';

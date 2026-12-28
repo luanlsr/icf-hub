@@ -37,6 +37,17 @@ builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<PasswordRecoveryService>();
 builder.Services.AddScoped<InvitationService>();
+builder.Services.AddScoped<IcfHub.Api.MetricImportProcessor>();
+builder.Services.AddScoped<IcfHub.Api.MetricFileValidator>();
+builder.Services.AddScoped<IcfHub.Api.MetricValidationProcessor>();
+builder.Services.AddHostedService<IcfHub.Api.MetricImportWorker>();
+builder.Services.AddScoped<IcfHub.Api.ProvisionalDiagnosticProcessor>();
+builder.Services.AddHostedService<IcfHub.Api.DiagnosticWorker>();
+builder.Services.AddScoped<IcfHub.Api.CoachProcessor>();
+builder.Services.AddHostedService<IcfHub.Api.CoachWorker>();
+builder.Services.AddHostedService<IcfHub.Api.PrivacyRetentionWorker>();
+builder.Services.AddScoped<IcfHub.Api.WorkAutomationService>();
+builder.Services.AddHostedService<IcfHub.Api.WorkScheduleWorker>();
 
 var connectionString = builder.Configuration.GetConnectionString("IcfHub")
     ?? throw new InvalidOperationException("Defina ConnectionStrings__IcfHub com a conta runtime sem privilégios de migração.");
@@ -57,6 +68,14 @@ builder.Services.AddAuthorization();
 var protection = builder.Services.AddDataProtection().SetApplicationName("ICFHub");
 if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
     protection.PersistKeysToFileSystem(new DirectoryInfo(keyPath));
+if (builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue<bool>("AccountMail:LocalCapture"))
+{
+    var frontend = IcfHub.Api.LocalAccountMail.ParseFrontend(builder.Configuration["AccountMail:FrontendUrl"]);
+    var directory = Path.Combine(builder.Environment.ContentRootPath, ".account-mail");
+    builder.Services.AddSingleton(new IcfHub.Api.LocalAccountMail(frontend, directory));
+    builder.Services.AddHostedService<IcfHub.Api.LocalAccountMailWorker>();
+}
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "__Host-icfhub-session";

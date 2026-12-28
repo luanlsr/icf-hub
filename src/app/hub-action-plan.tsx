@@ -3,23 +3,30 @@ import { CheckCircle2 } from 'lucide-react';
 import { dimensions, formatActionDate, type ActionDraft, type PlanAction } from '@/lib/mock';
 import type { Goal, GoalSource } from './hub-goals';
 import { ActionEvidencePanel } from './hub-action-evidence';
-import { actionStatus, isOverdue, useBusinessDate } from './hub-action-deadlines';
+import { actionStatus, getOverdueActions, isOverdue, useBusinessDate } from './hub-action-deadlines';
 import { CommentThread, type ConsultativeComment } from './hub-comments';
 import { ActionEditor, type ActionChanges } from './hub-item-editors';
 import { dueSoon, validDate } from '@/lib/execution';
 import { ExecutionHistory } from './hub-execution-history';
 import { AiOriginNotice } from './hub-ai-origin';
+import { formatCommercialValue, type CommercialActionBaseline } from '@/lib/commercial-priority';
+import { ActionCommercialMeasurement } from './hub-action-commercial-measurement';
 import './hub-execution.css';
 
-export type ActionSource = { goalId: string } | GoalSource;
+export type ActionSource = { goalId: string } | (GoalSource & {
+  suggestedAction?: string;
+  commercialBaseline?: CommercialActionBaseline;
+});
 
-export function ActionPlanView({ actions, goals, source, scopes, warningDays, onWarningDays, onStatus, onAdd, onToggle, onAddEvidence, comments, onEdit }: {
+export function ActionPlanView({ actions, goals, source, initialFilter = 'all', scopes, warningDays, onWarningDays, onStatus, onAdd, onToggle, onAddEvidence, onAddCommercialMeasurement, comments, onEdit }: {
   actions: PlanAction[];
   goals: Goal[];
   source: ActionSource | null;
+  initialFilter?: 'all' | 'overdue';
   onAdd: (draft: ActionDraft) => void;
   onToggle: (id: string) => void;
   onAddEvidence: (id: string, description: string) => void;
+  onAddCommercialMeasurement: (id: string, measurement: import('@/lib/commercial-priority').CommercialActionMeasurementDraft) => void;
   comments: ConsultativeComment[];
   onEdit: (id: string, changes: ActionChanges) => void;
   scopes: string[];
@@ -32,13 +39,13 @@ export function ActionPlanView({ actions, goals, source, scopes, warningDays, on
   const [priority, setPriority] = useState(source && 'title' in source ? source : null);
   const [dimension, setDimension] = useState(priority?.dimension ?? dimensions[0].name);
   const [feedback, setFeedback] = useState('');
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState<string>(initialFilter);
   const today = useBusinessDate();
   const selectedGoal = goals.find(goal => goal.id === goalId);
   const completedCount = actions.filter(action => action.completed).length;
-  const overdueCount = actions.filter(action => isOverdue(action, today)).length;
-  const visibleActions = actions.filter(action => {
-    if (filter === 'overdue') return isOverdue(action, today);
+  const overdueActions = getOverdueActions(actions, today);
+  const overdueCount = overdueActions.length;
+  const visibleActions = filter === 'overdue' ? overdueActions : actions.filter(action => {
     if (filter === 'open') return !action.completed;
     if (filter === 'completed') return action.completed;
     if (filter === 'soon') return dueSoon(action,today,warningDays);
@@ -63,6 +70,7 @@ export function ActionPlanView({ actions, goals, source, scopes, warningDays, on
       goalId: selectedGoal?.id,
       priority: selectedGoal?.priority ?? priority?.title,
       origin: selectedGoal?.origin ?? priority?.origin,
+      ...(priority?.commercialBaseline && { commercialBaseline: priority.commercialBaseline }),
       scope:selectedGoal?.scope ?? priority?.scope ?? String(fields.get('scope')),
       importance:fields.get('importance')==='Alta'?'Alta':'Normal',
     });
@@ -85,7 +93,7 @@ export function ActionPlanView({ actions, goals, source, scopes, warningDays, on
       <form id="action-create" className="data-form goal-form" hidden={!formOpen} onSubmit={saveAction}>
         {priority && <p className="helper">Prioridade de origem · {priority.title}</p>}
         <div className="goal-fields">
-          <label>Nome da ação<input name="title" maxLength={100} required /></label>
+          <label>Nome da ação<input name="title" maxLength={100} required defaultValue={priority?.suggestedAction}/></label>
           <label>Responsável<input name="owner" maxLength={80} required placeholder="Ex.: Equipe comercial" /></label>
           <label>Prazo<input name="due" type="date" required /></label>
           <label>Urgência escolhida<select name="importance"><option>Normal</option><option>Alta</option></select></label>
@@ -135,10 +143,12 @@ export function ActionPlanView({ actions, goals, source, scopes, warningDays, on
             {goal && <div><dt>Meta</dt><dd>{goal.title}</dd></div>}
             {action.priority && <div><dt>Prioridade</dt><dd>{action.priority}</dd></div>}
             {action.origin && <div><dt>Diagnóstico vinculado</dt><dd>{action.origin.reference}</dd></div>}
+            {action.commercialBaseline && <div><dt>Linha de base do funil</dt><dd>{action.commercialBaseline.indicator} · {formatCommercialValue(action.commercialBaseline.value, action.commercialBaseline.unit)} · {action.commercialBaseline.period}</dd></div>}
           </dl>
           <ActionEditor action={action} onSave={onEdit}/>
           <AiOriginNotice origin={action.aiOrigin}/>
           <ActionEvidencePanel action={action} onAdd={onAddEvidence} />
+          <ActionCommercialMeasurement action={action} onAdd={onAddCommercialMeasurement} />
           <CommentThread comments={comments.filter(comment=>comment.target.kind==='action'&&comment.target.id===action.id)}/>
           <ExecutionHistory events={action.history}/>
           {!action.completed && <button type="button" className="secondary-button" onClick={()=>onStatus(action.id,action.status==='Pendente'?'Em andamento':'Pendente')}>{action.status==='Pendente'?'Iniciar ação':'Voltar para pendente'}</button>}

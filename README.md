@@ -15,7 +15,9 @@ Abra http://localhost:3000. A página inicial `/` é a landing pública de venda
 
 No modo demonstrativo, [demo-data.json](src/lib/demo-data.json) fornece os dados fictícios iniciais. A interface salva as alterações em JSON no armazenamento local do navegador, sob a chave `icf-hub:demo`. Os registros reaparecem ao recarregar no mesmo perfil e endereço. Para retornar aos dados iniciais, remova essa chave nas ferramentas do navegador. Use somente dados fictícios na demonstração.
 
-A leitura e a gravação passam por [demo-store.ts](src/lib/demo-store.ts) (hook `useDemoState`). Para migrar para a API/Supabase, troque a implementação desse módulo; as telas não precisam mudar. Na Vercel o filesystem é somente leitura, por isso o JSON é a base inicial e as alterações ficam no navegador de cada pessoa.
+A leitura e a gravação passam por [demo-store.ts](src/lib/demo-store.ts), por meio do hook `useDemoState`. A base versionada fornece os registros iniciais e as alterações ficam no navegador de cada pessoa. A futura persistência no Supabase exige operações de API e permissões para cada módulo.
+
+Execute `npm run test:demo` para verificar a persistência local. As fontes da landing estão em [src/landing/fonts](src/landing/fonts), com as licenças de Inter e Inter Tight.
 
 ### Contas de demonstração
 
@@ -30,11 +32,12 @@ Cada conta vê somente a sua visão; não há troca de visão na interface.
 
 ## O que existe
 - Next.js + TypeScript, interface responsiva
-- Ambiente demonstrativo com alternância de visões. No modo conectado, iLimit Management e Portal do Cliente têm rotas e vínculos de acesso próprios.
+- Ambiente demonstrativo com login e rotas próprias para iLimit Management e Portal do Cliente. No modo conectado, a API valida os vínculos de cada conta.
 - Guia inicial conectado ao cadastro e às unidades da sessão, com encaminhamento ao diagnóstico; navegação acessível por teclado e menu mobile com fundo inativo
 - Dashboard, empresas, sete dimensões e planos de ação com mocks
 - Portal da Horizonte Mobile com mostruário Apple, ranking por unidades ou receita e comparação por loja e período
 - CRM demonstrativo da iLimit com kanban, agenda, contatos, movimentações, equipes e consultores compartilhados com os fluxos da carteira
+- ICF Work demonstrativo com projetos e tarefas editáveis, checklist, calendário e histórico de alterações por registro no JSON
 - Motion Lab em `/design-system`: componentes de vidro azul, contadores, gráficos alternáveis, órbitas e matriz de execução reutilizados nos dashboards; controle de pausa, movimento reduzido e animações condicionadas à visibilidade
 - Indicadores da sessão com filtros, evolução temporal e rastreabilidade; pedidos de complementação do diagnóstico ligados a metas, ações e apoio consultivo
 - Acompanhamento de execução com histórico, evidências, alertas de prazo configuráveis e simulação de falha/reprocessamento dos avisos internos

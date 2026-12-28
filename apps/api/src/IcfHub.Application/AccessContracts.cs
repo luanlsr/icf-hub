@@ -23,7 +23,7 @@ public sealed class AccessService(IAccessRepository repository)
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("O nome da empresa é obrigatório.", nameof(name));
         if (string.IsNullOrWhiteSpace(sector)) throw new ArgumentException("O segmento da empresa é obrigatório.", nameof(sector));
 
-        var owner = new UserAccount(ownerId, ownerEmail, "Administrador demonstrativo");
+        var owner = new UserAccount(ownerId, ownerEmail, "Proprietário");
         var tenant = new Tenant(Guid.NewGuid(), name.Trim(), sector.Trim());
         tenant.Memberships.Add(new Membership(tenant.Id, owner.Id, MembershipRole.Owner));
         await repository.AddTenantAsync(tenant, owner, cancellationToken);

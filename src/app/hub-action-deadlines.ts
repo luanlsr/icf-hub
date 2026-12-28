@@ -31,6 +31,11 @@ export function isOverdue(action: PlanAction, today: string | null) {
   return Boolean(today && !action.completed && action.due < today);
 }
 
+export function getOverdueActions(actions: PlanAction[], today: string | null) {
+  return actions.filter(action => isOverdue(action, today))
+    .sort((first, second) => first.due.localeCompare(second.due));
+}
+
 export function actionStatus(action: PlanAction, today: string | null) {
   if (action.completed) return 'Concluída';
   if (isOverdue(action, today)) return 'Atrasada';

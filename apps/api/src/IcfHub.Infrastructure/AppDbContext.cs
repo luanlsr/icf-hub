@@ -55,6 +55,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.HasKey(item => item.Id);
             entity.Property(item => item.Name).HasMaxLength(160).IsRequired();
             entity.Property(item => item.Sector).HasMaxLength(120).IsRequired();
+            entity.Property(item => item.Objective).HasMaxLength(500);
+            entity.Property(item => item.SetupRevision).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<UserAccount>(entity =>

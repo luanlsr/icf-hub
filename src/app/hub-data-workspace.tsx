@@ -7,6 +7,7 @@ import {
 import type { BusinessUnit } from './hub-company-setup';
 import type { DataWorkspace } from './use-data-workspace';
 import { ImportWorkspace } from './hub-import-workspace';
+import { FunnelImport } from './hub-funnel-import';
 import './hub-data.css';
 
 export function DataWorkspaceView({ workspace, units, companyName, onManual }: {
@@ -21,7 +22,7 @@ export function DataWorkspaceView({ workspace, units, companyName, onManual }: {
       <h2>Base de dados · {companyName}</h2>
       <p className="helper">{workspace.state.records.length} indicadores na sessão. Novas versões preservam a origem dos registros anteriores.</p>
       <div className="dashboard-tabs" role="group" aria-label="Áreas de dados">
-        {['Registros','Entrada manual','Importar arquivos'].map(label=><button type="button" key={label}
+        {['Registros','Entrada manual','Importar arquivos','Planilha do funil'].map(label=><button type="button" key={label}
           aria-pressed={section===label} onClick={()=>setSection(label)}>{label}</button>)}
       </div>
     </section>
@@ -30,6 +31,7 @@ export function DataWorkspaceView({ workspace, units, companyName, onManual }: {
     </section>}
     {section==='Registros'&&<MetricRecords records={workspace.state.records} units={units} onSave={onManual}/>}
     {section==='Importar arquivos'&&<ImportWorkspace workspace={workspace} units={units}/>}
+    {section==='Planilha do funil'&&<FunnelImport units={units}/>}
   </div>;
 }
 

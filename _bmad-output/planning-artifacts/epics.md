@@ -273,6 +273,10 @@ FR109–FR110: Transversais aos Epics 10–13, com dependência da fundação do
 
 ## Epic List
 
+**Backlog complementar das diretrizes iLimit:** os épicos 14–19, com histórias e critérios de aceite focados em inteligência comercial, medição, piloto, conexões, Manual ICF e lançamento, estão em [`docs/EPICOS_HISTORIAS_INTELIGENCIA_ILIMIT.md`](../../docs/EPICOS_HISTORIAS_INTELIGENCIA_ILIMIT.md). Eles preservam os épicos 1–13 e registram separadamente itens que dependem de decisão da iLimit.
+
+**Planejamento de execução:** o inventário completo contém 61 histórias nos épicos 1–13 e 21 nos épicos 14–19. Prioridades, marcos, dependências e janelas provisórias estão em [`docs/ROADMAP_HISTORIAS_BMAD.md`](../../docs/ROADMAP_HISTORIAS_BMAD.md).
+
 **Ordem atual de execução:** fundação e gates de governança (1/9) → CRM (10) → operação (11) → inteligência integrada (2–6/12) → automações e transição (13). Os Epics 7/8 seguem evoluções próprias. Os números preservam referências anteriores, não impõem ordem numérica de implementação.
 
 ### Epic 1: Entrar e configurar o espaço da empresa com segurança

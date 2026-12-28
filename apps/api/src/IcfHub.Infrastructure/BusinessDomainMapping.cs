@@ -719,6 +719,7 @@ internal static class BusinessDomainMapping
 
         Client<MetricDefinition>(model, "metric_definitions", entity =>
         {
+            entity.Property(item => item.DeclaredDimension).HasMaxLength(160);
             entity.HasOne<Dimension>().WithMany().HasForeignKey(item => item.DimensionId).OnDelete(DeleteBehavior.Restrict);
             entity.Property(item => item.Code).HasMaxLength(160);
             entity.Property(item => item.Name).HasMaxLength(160);
@@ -729,6 +730,7 @@ internal static class BusinessDomainMapping
 
         Client<MetricSnapshot>(model, "metric_snapshots", entity =>
         {
+            entity.Property(item => item.SourceLabel).HasMaxLength(160);
             entity.HasOne<MetricDefinition>().WithMany().HasForeignKey(item => new { item.TenantId, item.MetricDefinitionId }).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<BusinessUnit>().WithMany().HasForeignKey(item => new { item.TenantId, item.UnitId }).HasPrincipalKey(item => new { item.TenantId, item.Id }).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<SourceEntity>().WithMany().HasForeignKey(item => new { item.TenantId, item.SourceEntityId }).OnDelete(DeleteBehavior.Restrict);

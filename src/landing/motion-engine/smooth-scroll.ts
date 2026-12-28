@@ -1,5 +1,5 @@
 'use client';
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap';
 
 // Lenis movido pelo ticker do GSAP: um único relógio para scroll suave e ScrollTrigger.
@@ -7,16 +7,33 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap';
 let lenis: Lenis | null = null;
 
 export function startSmoothScroll() {
-  if (lenis || prefersReducedMotion()) return () => {};
-  lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.95, anchors: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  const tick = (time: number) => lenis?.raf(time * 1000);
-  gsap.ticker.add(tick);
-  gsap.ticker.lagSmoothing(0);
-  return () => {
+  const media = window.matchMedia('(min-width: 761px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let active = true;
+  let instance: Lenis | null = null;
+  const tick = (time: number) => instance?.raf(time * 1000);
+  const stop = () => {
+    if (!instance) return;
     gsap.ticker.remove(tick);
-    lenis?.destroy();
-    lenis = null;
+    instance.destroy();
+    lenis = instance = null;
+  };
+  const update = async () => {
+    if (!media.matches) { stop(); return; }
+    const { default: Lenis } = await import('lenis');
+    if (!active || !media.matches || lenis) return;
+    instance = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.95 });
+    lenis = instance;
+    instance.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+  };
+  const sync = () => { void update().catch(() => { /* A rolagem nativa continua disponível. */ }); };
+  media.addEventListener('change', sync);
+  sync();
+  return () => {
+    active = false;
+    media.removeEventListener('change', sync);
+    stop();
   };
 }
 
