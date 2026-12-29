@@ -1,0 +1,182 @@
+/* Shared surfaces for the client portal and the management workspace. */
+:is(.hub-shell, .account-page) {
+  color-scheme: dark;
+  --ink: #14191b;
+  --ink-2: #1c2325;
+  --ink-3: #252e30;
+  --text: #e9f0ed;
+  --muted: #b0c0bb;
+  --faint: #96aaa3;
+  --line: #34413f;
+  --line-strong: #495b56;
+  --gold: #53c3a6;
+  --gold-bright: #7dd9bd;
+  --gold-soft: #213d35;
+  --mint: #71d4b2;
+  --coral: #ff998c;
+  --glass-border: #34413f;
+  color: var(--text);
+  background: var(--ink);
+}
+
+.hub-shell { grid-template-columns: 248px minmax(0, 1fr); }
+.hub-shell .hub-sidebar, .hub-shell .hub-nav { background: #181e20; }
+.hub-shell .hub-sidebar { border-color: var(--line); }
+.hub-shell .hub-main { min-width: 0; background: var(--ink); }
+.hub-shell .hub-nav { padding: 22px 14px; }
+.hub-shell .hub-wordmark { padding: 0 8px 22px; }
+.hub-shell .hub-wordmark strong { color: var(--text); }
+.hub-shell .hub-nav-group { border-color: var(--line); margin-top: 9px; }
+.hub-shell .hub-nav-group-toggle { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; }
+.hub-shell .hub-nav-link { border-radius: 8px; min-height: 41px; font-weight: 550; color: var(--muted); }
+.hub-shell .hub-nav-link:hover { background: var(--ink-3); color: var(--text); }
+.hub-shell .hub-nav-link[aria-current="page"] { background: var(--gold-soft); border-color: transparent; color: var(--gold-bright); font-weight: 700; }
+.hub-shell .hub-nav-arrow { display: none; }
+.hub-shell .hub-topbar { background: var(--ink-2); border-bottom: 1px solid var(--line); padding-inline: clamp(20px, 3vw, 48px); }
+.hub-shell .hub-topbar { background: var(--ink-2) !important; box-shadow: none !important; }
+.hub-shell .hub-topbar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
+.hub-shell .hub-topbar .motion-lab-link { background: var(--ink-2) !important; color: var(--gold-bright) !important; border: 1px solid var(--line-strong); box-shadow: none !important; }
+.hub-shell .hub-page-icon { background: var(--gold-soft) !important; color: var(--gold-bright); box-shadow: none !important; }
+.hub-shell .hub-topbar :is(.demo,.area-label) { color: var(--muted); }
+.hub-shell .hub-nav-link { background-image: none !important; border-color: transparent !important; box-shadow: none !important; }
+.hub-shell .hub-nav-link[aria-current="page"] { background: var(--gold-soft) !important; color: var(--gold-bright) !important; }
+.hub-shell .hub-nav-link:hover { background: var(--ink-3) !important; }
+.hub-shell .hub-nav-link[aria-current="page"]:hover { background: var(--gold-soft) !important; }
+.hub-shell .hub-content { max-width: 1540px; margin-inline: auto; padding-top: 30px; }
+.hub-shell .hub-page-heading { margin-bottom: 24px; }
+.hub-shell .hub-page-heading h1 { font-size: clamp(26px, 2.5vw, 38px); letter-spacing: -.045em; font-weight: 720; color: var(--text); }
+.hub-shell :is(.insight-panel,.hub-journey,.hub-current-action,.hub-snapshot,.hub-dimensions,.action-card,.crm-lane,.crm-editor,.motion-surface,.motion-surface-content,.hub-nav-link,.account-card),
+.account-page :is(.insight-panel,.account-card) { border-color: var(--line); }
+
+/* Shared cards and controls used across dimensions, CRM, reports and account views. */
+:is(.hub-shell, .account-page) :is(.insight-panel,.hub-journey,.hub-current-action,.hub-snapshot,.hub-dimensions,.action-card,.crm-editor,.account-card,.goal-card,.dimension-overview,.motion-surface,.motion-surface-content) {
+  background: var(--ink-2) !important;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #0003 !important;
+}
+:is(.hub-shell, .account-page) .motion-surface { box-shadow: 0 2px 6px #193a260b; }
+:is(.hub-shell, .account-page) .motion-surface-content { background: transparent !important; border: 0; box-shadow: none; }
+:is(.hub-shell, .account-page) :is(.studio-foot,.product-caption p,.sales-mix p,.org-team p,.flow-selection small,.product-stage footer) { color: var(--muted); }
+:is(.hub-shell, .account-page) :is(.product-caption h3,.product-caption>strong,.product-caption small,.studio-kicker) { color: var(--gold-bright); }
+:is(.hub-shell, .account-page) .product-stage::after { display: none; }
+:is(.hub-shell, .account-page) .studio-kicker { background: var(--gold-soft); border-color: var(--line); }
+:is(.hub-shell, .account-page) .product-plinth i { background: #dcebe3; border-color: var(--line-strong); box-shadow: none; }
+:is(.hub-shell, .account-page) .studio-controls :is(select,input),
+:is(.hub-shell, .account-page) .crm-lane select { background: #fff; border-color: var(--line-strong); color: var(--text); }
+:is(.hub-shell, .account-page) :is(.crm-lane,.studio-toolbar,.dashboard-tabs) { background: var(--ink-3) !important; color: var(--text); border-color: var(--line); }
+:is(.hub-shell, .account-page) .crm-lane article { background: var(--ink-2) !important; color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 4px #0003; }
+:is(.hub-shell, .account-page) .crm-lane article :is(small,p,label) { color: var(--muted) !important; }
+:is(.hub-shell, .account-page) :is(.crm-lane header,.agenda-line,.execution-list li,.hub-portfolio-list li) { border-color: var(--line); }
+:is(.hub-shell, .account-page) :is(input,select,textarea) { background: var(--ink-2); color: var(--text); border-color: var(--line-strong); }
+:is(.hub-shell, .account-page) :is(input,textarea)::placeholder { color: var(--faint); }
+:is(.hub-shell, .account-page) :is(button, a, input, select, textarea):focus-visible { outline: 3px solid #21856f; outline-offset: 3px; }
+:is(.hub-shell, .account-page) :is(.primary-button) { background: var(--gold-bright); color: #fff; border-color: var(--gold-bright); }
+:is(.hub-shell, .account-page) :is(.secondary-button,.hub-shortcut) { background: var(--ink-2); color: var(--gold-bright); border-color: var(--line-strong); }
+:is(.hub-shell, .account-page) :is(.secondary-button,.hub-shortcut):hover { background: var(--gold-soft); }
+:is(.hub-shell, .account-page) .dashboard-tabs button[aria-selected="true"],
+:is(.hub-shell, .account-page) .dashboard-tabs button[aria-pressed="true"] { background: var(--ink-2); color: var(--gold-bright); border-color: var(--line); }
+:is(.hub-shell, .account-page) :is(h1,h2,h3) { letter-spacing: -.025em; }
+:is(.hub-shell, .account-page) :is(.helper,.motion-overline,.eyebrow) { color: var(--muted); }
+:is(.hub-shell, .account-page) :is(.crm-lane,.crm-editor,.action-card) { border-radius: 12px; }
+:is(.hub-shell, .account-page) .crm-lane { padding: 13px; }
+:is(.hub-shell, .account-page) .crm-lane article { padding: 13px; }
+:is(.hub-shell, .account-page) .dashboard-tabs { padding: 4px; gap: 4px; border: 1px solid var(--line); border-radius: 11px; }
+:is(.hub-shell, .account-page) .dashboard-tabs button { min-height: 40px; border-radius: 8px; color: var(--muted); }
+:is(.hub-shell, .account-page) .dashboard-tabs button { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+:is(.hub-shell, .account-page) .dashboard-tabs button:is([aria-selected="true"],[aria-pressed="true"]) { background: #fff !important; color: var(--gold-bright) !important; border-color: var(--line) !important; }
+:is(.hub-shell, .account-page) .dimension-overview { border-inline-start: 4px solid var(--gold); }
+:is(.hub-shell, .account-page) :is(.agenda-line,.execution-list li) { padding-block: 12px; }
+body:has(.hub-shell) .cookie-consent, body:has(.account-page) .cookie-consent {
+  color-scheme: light;
+  background: #fff !important;
+  color: #192e29;
+  border: 1px solid #bdccc3;
+  box-shadow: 0 8px 28px #193a2630;
+}
+body:has(.hub-shell) .cookie-consent :is(p,small), body:has(.account-page) .cookie-consent :is(p,small) { color: #52655e; }
+body:has(.hub-shell) .cookie-consent a, body:has(.account-page) .cookie-consent a { color: #105e50; }
+body:has(.hub-shell) .cookie-consent .cookie-button, body:has(.account-page) .cookie-consent .cookie-button {
+  background: #126d5c; color: #fff; border-color: #126d5c;
+}
+body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-page) .cookie-consent .cookie-button-ghost {
+  background: #fff; color: #105e50; border-color: #bdccc3;
+}
+
+.executive-overview { display: grid; gap: 20px; }
+.executive-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.executive-stats-three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.executive-stat, .executive-panel { border: 1px solid var(--line); background: var(--ink-2); border-radius: 15px; box-shadow: 0 2px 8px #0003; }
+.executive-stat { padding: 18px 19px; min-width: 0; }
+.executive-stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
+.executive-stat-top i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--gold-soft); color: var(--gold-bright); flex-shrink: 0; }
+.executive-stat > strong { display: block; margin-top: 12px; font-size: clamp(27px,3vw,40px); font-weight: 730; letter-spacing: -.055em; line-height: 1.15; color: var(--text); }
+.executive-stat > small, .executive-list small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+.executive-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: start; }
+.executive-panel { padding: 21px; min-width: 0; }
+.executive-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--gold); margin-bottom: 15px; }
+.executive-kicker { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .12em; }
+.executive-panel h2 { margin: 4px 0 0; font-size: 21px; line-height: 1.25; color: var(--text); }
+.executive-goals { display: grid; gap: 8px; }
+.executive-goals > div { display: grid; gap: 8px; background: var(--ink-3); border-radius: 9px; padding: 13px; font-size: 14px; }
+.executive-goal-label { display: flex; justify-content: space-between; gap: 12px; }
+.executive-goals small { color: var(--muted); font-size: 12px; }
+.executive-goal-track { height: 6px; background: var(--line-strong); border-radius: 8px; overflow: hidden; }
+.executive-goal-track i { display: block; height: 100%; background: var(--gold); border-radius: inherit; }
+.executive-goals span { color: var(--gold-bright); font-weight: 700; }
+.executive-list { list-style: none; padding: 0; margin: 0; }
+.executive-list li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.executive-list li:last-child { border-bottom: 0; }
+.executive-list strong { display: block; font-size: 14px; }
+.executive-list button { width: 100%; display: flex; justify-content: space-between; text-align: left; align-items: center; border: 0; background: transparent; color: var(--text); cursor: pointer; }
+.executive-link { display: inline-flex; align-items: center; gap: 7px; margin: 15px 12px 0 0; border: 0; padding: 5px 0; background: transparent; color: var(--gold-bright); font-size: 13px; font-weight: 700; cursor: pointer; }
+.executive-link:hover { text-decoration: underline; }
+.executive-details { border: 1px solid var(--line); border-radius: 13px; background: var(--ink-2); padding: 0 18px; }
+.executive-details > summary { cursor: pointer; padding: 15px 0; color: var(--gold-bright); font-weight: 650; }
+.executive-details[open] { padding-bottom: 18px; }
+.executive-footer { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 13px; padding: 0 2px; }
+@media (max-width: 1100px) {
+  .executive-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .executive-stats-three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 850px) {
+  .hub-shell { grid-template-columns: minmax(0,1fr); }
+  .hub-shell .hub-content { padding-top: 20px; }
+  .hub-shell .hub-topbar-status .demo { display: none; }
+  .hub-shell .hub-topbar-status { margin-inline-start: auto; }
+  .hub-shell .hub-mobile-nav { background: #fff !important; border-color: var(--line); }
+  .hub-shell .hub-mobile-nav .hub-nav-link { background: transparent !important; }
+  .hub-shell .hub-mobile-nav .hub-nav-link[aria-current="page"] { background: var(--gold-soft) !important; }
+}
+@media (max-width: 650px) {
+  .executive-grid { grid-template-columns: minmax(0,1fr); }
+  .executive-stats-three { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .executive-stat { padding: 13px; }
+  .executive-panel { padding: 16px; }
+  .executive-stat-top i { width: 30px; height: 30px; }
+}
+
+/* Dark workspace surfaces. Keep the navigation and all nested controls in the same palette. */
+.hub-shell .hub-sidebar, .hub-shell .hub-nav { background: #181e20 !important; }
+.hub-shell .hub-topbar, .hub-shell .hub-mobile-nav { background: var(--ink-2) !important; }
+.hub-shell .hub-topbar .motion-lab-link { background: var(--ink-2) !important; color: var(--gold-bright) !important; }
+:is(.hub-shell, .account-page) :is(.insight-panel,.hub-journey,.hub-current-action,.hub-snapshot,.hub-dimensions,.action-card,.crm-editor,.account-card,.goal-card,.dimension-overview,.motion-surface,.crm-lane article) {
+  background: var(--ink-2) !important;
+  color: var(--text);
+  box-shadow: 0 2px 8px #0003 !important;
+}
+:is(.hub-shell, .account-page) .motion-surface-content { background: transparent !important; }
+:is(.hub-shell, .account-page) :is(input,select,textarea),
+:is(.hub-shell, .account-page) .studio-controls :is(select,input),
+:is(.hub-shell, .account-page) .crm-lane select { background: var(--ink-2) !important; color: var(--text); border-color: var(--line-strong); }
+:is(.hub-shell, .account-page) :is(.secondary-button,.hub-shortcut) { background: var(--ink-2) !important; color: var(--gold-bright); border-color: var(--line-strong); }
+:is(.hub-shell, .account-page) .primary-button { color: #10231c; }
+:is(.hub-shell, .account-page) .dashboard-tabs button:is([aria-selected="true"],[aria-pressed="true"]) { background: var(--ink-2) !important; color: var(--gold-bright) !important; border-color: var(--line-strong) !important; }
+.executive-stat, .executive-panel, .executive-details { background: var(--ink-2); box-shadow: 0 2px 8px #0003; }
+.executive-goal-track { background: var(--line-strong); }
+body:has(.hub-shell) .cookie-consent, body:has(.account-page) .cookie-consent { color-scheme: dark; background: #1c2325 !important; color: #e9f0ed; border-color: #495b56; }
+body:has(.hub-shell) .cookie-consent :is(p,small), body:has(.account-page) .cookie-consent :is(p,small) { color: #b0c0bb; }
+body:has(.hub-shell) .cookie-consent a, body:has(.account-page) .cookie-consent a { color: #7dd9bd; }
+body:has(.hub-shell) .cookie-consent .cookie-button, body:has(.account-page) .cookie-consent .cookie-button { background: #53c3a6; color: #10231c; border-color: #53c3a6; }
+body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-page) .cookie-consent .cookie-button-ghost { background: #252e30; color: #e9f0ed; border-color: #495b56; }

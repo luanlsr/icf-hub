@@ -20,6 +20,7 @@ import type { MetricRecord } from '@/lib/data-workspace';
 import type { PortfolioFacts } from '@/lib/portfolio';
 import { PortfolioOverview } from './hub-portfolio';
 import {ClientMotionStats,DimensionOrbit,ExecutionMatrix,PortfolioNetwork} from './hub-motion-widgets';
+import { ClientExecutiveOverview, ManagementExecutiveOverview } from './hub-executive-overview';
 
 export function ClientDashboard({ answered, questions, metrics, records, company, actions, earned, xpLabel, goals, units, onNavigate, onOpenOverdue, onPlanAction }: {
   answered: number;
@@ -114,7 +115,10 @@ export function ClientDashboard({ answered, questions, metrics, records, company
     </div>
   );
   return <DashboardSections sections={[
-    { label: 'Visão geral', content: overview },
+    { label: 'Visão geral', content: <div className="hub-dashboard">
+      <ClientExecutiveOverview units={units} actions={actions} goals={goals} onNavigate={onNavigate} onOpenOverdue={onOpenOverdue} />
+      <details className="executive-details"><summary>Detalhar funil e metas</summary><CommercialFunnel units={units} onPlanAction={onPlanAction} /></details>
+    </div> },
     { label: 'Indicadores', content: <div className="hub-dashboard">
       <IndicatorExplorer records={records} company={company} units={units} onNavigate={onNavigate} />
       <MaturityChart />
@@ -156,6 +160,7 @@ export function ClientDashboard({ answered, questions, metrics, records, company
       ]} />
     </div> },
     { label: 'Operação', content: <ClientOperations onNavigate={onNavigate} /> },
+    { label: 'Jornada ICF', content: overview },
   ]} />;
 }
 
@@ -219,7 +224,8 @@ export function ManagementDashboard({ companies, crm, facts, onNavigate, onOpenC
     </div>
   );
   return <DashboardSections sections={[
-    { label: 'Visão geral', content: overview },
+    { label: 'Visão geral', content: <ManagementExecutiveOverview companies={companies} crm={crm} onNavigate={onNavigate} onOpenCompany={onOpenCompany} /> },
+    { label: 'Carteira e relacionamento', content: overview },
     { label: 'Acompanhamento e operação', content: <ManagementOperations companies={companies} onNavigate={onNavigate} /> },
   ]} />;
 }

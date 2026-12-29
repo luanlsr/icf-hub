@@ -8,6 +8,7 @@ import { AccountDirectory } from './hub-account-directory';
 import { AccountManagement } from './hub-account-management';
 import { GoldenLogo } from './hub-golden-logo';
 import './hub-account.css';
+import './hub-product-ui.css';
 
 type AccountForm = 'login' | 'register' | 'forgot-password' | 'confirm-email' | 'reset-password';
 type AccountLink =

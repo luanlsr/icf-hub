@@ -5,6 +5,7 @@ import { accountApiConfig } from '@/lib/access-api';
 import { HubAccount } from './hub-account';
 import './hub-shell.css';
 import './hub-insights.css';
+import './hub-product-ui.css';
 
 export function ConnectedWorkspacePage({ workspace }: { workspace: 'client' | 'management' }) {
   if (accountApiConfig) return <HubAccount config={accountApiConfig} workspace={workspace} />;

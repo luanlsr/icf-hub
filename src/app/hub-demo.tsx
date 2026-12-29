@@ -9,6 +9,7 @@ import {ClientDashboard, ManagementDashboard} from './hub-dashboard';
 import {areaNames, HubNavigation, hubPages, type Area, type Navigate, type Tab} from './hub-navigation';
 import './hub-shell.css';
 import './hub-insights.css';
+import './hub-product-ui.css';
 import {RewardNotice} from './hub-rewards';
 import {useGamification} from './use-gamification';
 import {GamificationView,XpRulesEditor} from './hub-gamification';
