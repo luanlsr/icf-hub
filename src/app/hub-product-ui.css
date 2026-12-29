@@ -1,26 +1,26 @@
 /* Shared surfaces for the client portal and the management workspace. */
 :is(.hub-shell, .account-page) {
   color-scheme: dark;
-  --ink: #14191b;
-  --ink-2: #1c2325;
-  --ink-3: #252e30;
-  --text: #e9f0ed;
-  --muted: #b0c0bb;
-  --faint: #96aaa3;
-  --line: #34413f;
-  --line-strong: #495b56;
-  --gold: #53c3a6;
-  --gold-bright: #7dd9bd;
-  --gold-soft: #213d35;
+  --ink: #0E1329;
+  --ink-2: #131B3F;
+  --ink-3: #1C2853;
+  --text: #e8f0f5;
+  --muted: #b6c3df;
+  --faint: #97a9ca;
+  --line: #293761;
+  --line-strong: #3c5082;
+  --gold: #d6aa53;
+  --gold-bright: #f0c978;
+  --gold-soft: #243158;
   --mint: #71d4b2;
   --coral: #ff998c;
-  --glass-border: #34413f;
+  --glass-border: #293761;
   color: var(--text);
   background: var(--ink);
 }
 
 .hub-shell { grid-template-columns: 248px minmax(0, 1fr); }
-.hub-shell .hub-sidebar, .hub-shell .hub-nav { background: #181e20; }
+.hub-shell .hub-sidebar, .hub-shell .hub-nav { background: #0E1329; }
 .hub-shell .hub-sidebar { border-color: var(--line); }
 .hub-shell .hub-main { min-width: 0; background: var(--ink); }
 .hub-shell .hub-nav { padding: 22px 14px; }
@@ -158,7 +158,7 @@ body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-pag
 }
 
 /* Dark workspace surfaces. Keep the navigation and all nested controls in the same palette. */
-.hub-shell .hub-sidebar, .hub-shell .hub-nav { background: #181e20 !important; }
+.hub-shell .hub-sidebar, .hub-shell .hub-nav { background: #0E1329 !important; }
 .hub-shell .hub-topbar, .hub-shell .hub-mobile-nav { background: var(--ink-2) !important; }
 .hub-shell .hub-topbar .motion-lab-link { background: var(--ink-2) !important; color: var(--gold-bright) !important; }
 :is(.hub-shell, .account-page) :is(.insight-panel,.hub-journey,.hub-current-action,.hub-snapshot,.hub-dimensions,.action-card,.crm-editor,.account-card,.goal-card,.dimension-overview,.motion-surface,.crm-lane article) {
@@ -175,8 +175,19 @@ body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-pag
 :is(.hub-shell, .account-page) .dashboard-tabs button:is([aria-selected="true"],[aria-pressed="true"]) { background: var(--ink-2) !important; color: var(--gold-bright) !important; border-color: var(--line-strong) !important; }
 .executive-stat, .executive-panel, .executive-details { background: var(--ink-2); box-shadow: 0 2px 8px #0003; }
 .executive-goal-track { background: var(--line-strong); }
-body:has(.hub-shell) .cookie-consent, body:has(.account-page) .cookie-consent { color-scheme: dark; background: #1c2325 !important; color: #e9f0ed; border-color: #495b56; }
-body:has(.hub-shell) .cookie-consent :is(p,small), body:has(.account-page) .cookie-consent :is(p,small) { color: #b0c0bb; }
-body:has(.hub-shell) .cookie-consent a, body:has(.account-page) .cookie-consent a { color: #7dd9bd; }
-body:has(.hub-shell) .cookie-consent .cookie-button, body:has(.account-page) .cookie-consent .cookie-button { background: #53c3a6; color: #10231c; border-color: #53c3a6; }
-body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-page) .cookie-consent .cookie-button-ghost { background: #252e30; color: #e9f0ed; border-color: #495b56; }
+:is(.hub-shell, .account-page) {
+  --motion-cyan: #74b9da;
+  --motion-violet: #91aed5;
+  --motion-gold: #f0c978;
+}
+.hub-shell .motion-stat[data-tone] { background: var(--ink-2) !important; color: var(--text); }
+.hub-shell .motion-stat[data-tone] .motion-stat-heading,
+.hub-shell .motion-stat[data-tone] p { color: var(--muted); }
+.hub-shell .motion-stat[data-tone] .motion-stat-heading svg,
+.hub-shell .motion-stat[data-tone] .motion-stat-link { color: var(--gold-bright); }
+.hub-shell .motion-stat[data-tone="gold"] strong { color: var(--gold-bright); }
+body:has(.hub-shell) .cookie-consent, body:has(.account-page) .cookie-consent { color-scheme: dark; background: #131B3F !important; color: #e8f0f5; border-color: #3c5082; }
+body:has(.hub-shell) .cookie-consent :is(p,small), body:has(.account-page) .cookie-consent :is(p,small) { color: #acc0cc; }
+body:has(.hub-shell) .cookie-consent a, body:has(.account-page) .cookie-consent a { color: #f0c978; }
+body:has(.hub-shell) .cookie-consent .cookie-button, body:has(.account-page) .cookie-consent .cookie-button { background: #d6aa53; color: #14212a; border-color: #d6aa53; }
+body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-page) .cookie-consent .cookie-button-ghost { background: #193747; color: #e8f0f5; border-color: #3c5c6d; }

@@ -20,7 +20,7 @@ import type { MetricRecord } from '@/lib/data-workspace';
 import type { PortfolioFacts } from '@/lib/portfolio';
 import { PortfolioOverview } from './hub-portfolio';
 import {ClientMotionStats,DimensionOrbit,ExecutionMatrix,PortfolioNetwork} from './hub-motion-widgets';
-import { ClientExecutiveOverview, ManagementExecutiveOverview } from './hub-executive-overview';
+import { ManagementExecutiveOverview } from './hub-executive-overview';
 
 export function ClientDashboard({ answered, questions, metrics, records, company, actions, earned, xpLabel, goals, units, onNavigate, onOpenOverdue, onPlanAction }: {
   answered: number;
@@ -58,9 +58,9 @@ export function ClientDashboard({ answered, questions, metrics, records, company
 
   const overview = (
     <div className="hub-dashboard">
-      <CommercialFunnel units={units} onPlanAction={onPlanAction}/>
       <ClientMotionStats units={units} metrics={metrics} answered={answered} questions={questions} actions={actions} onNavigate={onNavigate}/>
       <div className="motion-feature-grid"><RevenueChart units={units}/><DimensionOrbit onNavigate={onNavigate}/></div>
+      <CommercialFunnel units={units} onPlanAction={onPlanAction}/>
       <div className="motion-feature-grid"><ExecutionMatrix actions={actions} onNavigate={onNavigate}/><InsightList title="Atenção agora"
         context={today ? overdueSummary : 'Conferindo prazos…'}
         onNavigate={(page, source) => page === 'actions' ? onOpenOverdue(source) : onNavigate(page, source)} rows={[
@@ -115,10 +115,7 @@ export function ClientDashboard({ answered, questions, metrics, records, company
     </div>
   );
   return <DashboardSections sections={[
-    { label: 'Visão geral', content: <div className="hub-dashboard">
-      <ClientExecutiveOverview units={units} actions={actions} goals={goals} onNavigate={onNavigate} onOpenOverdue={onOpenOverdue} />
-      <details className="executive-details"><summary>Detalhar funil e metas</summary><CommercialFunnel units={units} onPlanAction={onPlanAction} /></details>
-    </div> },
+    { label: 'Visão geral', content: overview },
     { label: 'Indicadores', content: <div className="hub-dashboard">
       <IndicatorExplorer records={records} company={company} units={units} onNavigate={onNavigate} />
       <MaturityChart />
@@ -160,7 +157,6 @@ export function ClientDashboard({ answered, questions, metrics, records, company
       ]} />
     </div> },
     { label: 'Operação', content: <ClientOperations onNavigate={onNavigate} /> },
-    { label: 'Jornada ICF', content: overview },
   ]} />;
 }
 
