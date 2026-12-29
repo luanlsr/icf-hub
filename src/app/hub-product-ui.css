@@ -191,3 +191,84 @@ body:has(.hub-shell) .cookie-consent :is(p,small), body:has(.account-page) .cook
 body:has(.hub-shell) .cookie-consent a, body:has(.account-page) .cookie-consent a { color: #f0c978; }
 body:has(.hub-shell) .cookie-consent .cookie-button, body:has(.account-page) .cookie-consent .cookie-button { background: #d6aa53; color: #14212a; border-color: #d6aa53; }
 body:has(.hub-shell) .cookie-consent .cookie-button-ghost, body:has(.account-page) .cookie-consent .cookie-button-ghost { background: #193747; color: #e8f0f5; border-color: #3c5c6d; }
+
+/* Keep section headings flush with their containing cards. */
+.hub-shell :is(.studio-toolbar,.insight-heading,.motion-widget-heading) {
+  background: transparent !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+.hub-shell :is(.studio-toolbar,.insight-heading,.motion-widget-heading) > div { min-width: 0; }
+.hub-shell :is(.studio-toolbar,.insight-heading,.motion-widget-heading) h2 { margin: 5px 0 0; }
+.hub-shell .studio-toolbar { gap: 12px 18px; }
+.hub-shell .studio-controls { align-items: center; gap: 8px; }
+.hub-shell .hub-page-heading h1:focus { outline: none; }
+.hub-shell :is(.dimension-activity,.retail-studio) { min-width: 0; }
+.hub-shell .dimension-activity .studio-toolbar { margin-bottom: 18px; }
+.hub-shell .retail-studio > .studio-toolbar { margin-bottom: 4px; }
+
+/* Legacy panels and controls share the approved navy surfaces. */
+.hub-shell :is(.panel,.metric,.resume-card,.data-intro,.priority-summary,.progress-hero,.support-hero,.setup-header,.history-summary,.integration-banner,.reports-hero,.action-header) {
+  background: var(--ink-2) !important;
+  border-color: var(--line-strong);
+  color: var(--text);
+  box-shadow: 0 4px 16px #0002;
+}
+.hub-shell :is(.text-button,.detail-close) {
+  background: var(--ink-3);
+  color: var(--gold-bright);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 8px 12px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+}
+.hub-shell :is(.text-button,.detail-close):hover { background: var(--gold-soft); }
+.hub-shell :is(.indicator-filters,.indicator-series select,.deadline-policy select,.commercial-funnel-filters select) {
+  border-color: var(--line-strong);
+}
+.hub-shell :is(select option) { background: var(--ink-2); color: var(--text); }
+.hub-shell .indicator-context { gap: 12px; margin-block: 14px; }
+.hub-shell .deadline-policy {
+  display: grid;
+  grid-template-columns: minmax(165px, 220px) minmax(0, 1fr);
+  align-items: end;
+  gap: 12px 20px;
+  margin: 0 0 14px;
+}
+.hub-shell .deadline-policy p { margin: 0; line-height: 1.55; }
+.hub-shell .deadline-policy select { border: 1px solid var(--line-strong); border-radius: 9px; padding: 8px 10px; min-height: 44px; }
+.hub-shell .action-deadlines > p { margin: 0 0 10px; }
+
+.hub-shell .onboarding-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 18px;
+}
+.hub-shell :is(.onboarding-panel,.onboarding-content) { padding: clamp(18px, 2vw, 26px); min-width: 0; }
+.hub-shell .onboarding-content { display: grid; gap: 12px; }
+.hub-shell .onboarding-content :is(h2,p) { margin: 0; }
+.hub-shell .onboarding-summary { margin: 6px 0; gap: 12px; }
+.hub-shell .onboarding-track { margin: 10px 0 18px; }
+.hub-shell .step-list { gap: 14px; margin-bottom: 14px; }
+.hub-shell .onboarding-actions { margin-top: 8px; gap: 10px; }
+.hub-shell .onboarding-track { background: var(--ink-3); }
+.hub-shell .onboarding-track > div { background: var(--gold); }
+.hub-shell .onboarding-badge { background: var(--gold-soft); color: var(--gold-bright); }
+.hub-shell .icf-motion-system, .icf-motion-system:has(.hub-shell) {
+  --glass-fill: #131B3F;
+  --glass-border: #293761;
+}
+.icf-motion-system:has(.hub-shell) { background: #0E1329; }
+.hub-shell .product-plinth i { background: var(--ink-3); border-color: var(--line-strong); }
+.hub-shell .motion-surface-content { border: 0; box-shadow: none !important; }
+@media (max-width: 700px) {
+  .hub-shell .onboarding-grid, .hub-shell .deadline-policy { grid-template-columns: minmax(0, 1fr); }
+  .hub-shell .studio-controls { width: 100%; }
+  .hub-shell .studio-controls :is(select,input) { max-width: 100%; }
+}
